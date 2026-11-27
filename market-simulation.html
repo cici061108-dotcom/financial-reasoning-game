@@ -1,432 +1,765 @@
-
 <!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>知投实验室｜模拟市场</title>
-<style>
-:root{
-  --navy:#17365d;
-  --blue:#2878d0;
-  --blue-light:#eaf3ff;
-  --green:#159b75;
-  --green-light:#e7f7f1;
-  --orange:#ed9438;
-  --orange-light:#fff3e5;
-  --purple:#8764d8;
-  --purple-light:#f1edff;
-  --red:#e15c62;
-  --red-light:#fff0f0;
-  --bg:#f4f6fa;
-  --card:#ffffff;
-  --text:#25334a;
-  --muted:#8490a3;
-  --line:#e9edf3;
-  --shadow:0 5px 20px rgba(31,55,85,.055);
-}
-*{box-sizing:border-box}
-body{
-  margin:0;
-  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",
-  "Microsoft YaHei",sans-serif;
-  background:var(--bg);
-  color:var(--text);
-}
-button{font:inherit;cursor:pointer}
-.hidden{display:none!important}
-.topbar{
-  height:66px;background:#fff;border-bottom:1px solid var(--line);
-  display:flex;align-items:center;justify-content:space-between;
-  padding:0 5%;position:sticky;top:0;z-index:20;
-}
-.brand{display:flex;align-items:center;gap:12px;font-weight:800;color:var(--navy)}
-.brand-icon{
-  width:38px;height:38px;border-radius:12px;background:var(--navy);
-  color:#fff;display:grid;place-items:center;font-size:20px;
-}
-.brand small{display:block;font-size:10px;color:var(--muted);font-weight:500}
-.top-right{font-size:13px;color:var(--muted)}
-.container{max-width:1180px;margin:auto;padding:30px 22px 90px}
-.page{display:none}
-.page.active{display:block}
-.eyebrow{
-  font-size:12px;font-weight:800;color:var(--blue);
-  letter-spacing:2px;margin-bottom:14px;
-}
-.hero{
-  background:linear-gradient(120deg,#17365d,#2869a8);
-  border-radius:25px;color:white;padding:48px;
-  display:grid;grid-template-columns:1.25fr .75fr;gap:30px;
-  align-items:center;overflow:hidden;position:relative;
-}
-.hero:after{
-  content:"";position:absolute;width:360px;height:360px;border-radius:50%;
-  border:1px solid rgba(255,255,255,.12);right:-100px;top:-150px;
-  box-shadow:0 0 0 35px rgba(255,255,255,.035),
-  0 0 0 75px rgba(255,255,255,.025);
-}
-.hero h1{font-size:42px;line-height:1.2;margin:0 0 16px}
-.hero p{color:#d6e5f5;line-height:1.9;font-size:14px;max-width:550px}
-.hero-tag{
-  display:inline-block;padding:7px 12px;border-radius:20px;
-  background:rgba(255,255,255,.13);font-size:12px;margin-bottom:18px;
-}
-.hero-visual{position:relative;z-index:1;text-align:center}
-.hero-visual .big-number{font-size:43px;font-weight:800;letter-spacing:-1px}
-.hero-visual .label{font-size:12px;color:#cbdcf0;margin-top:8px}
-.hero-visual .visual-card{
-  background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);
-  border-radius:18px;padding:25px 12px;margin-top:15px;
-}
-.primary-btn{
-  border:0;border-radius:12px;background:#fff;color:var(--navy);
-  padding:14px 25px;font-weight:800;margin-top:15px;
-  transition:.2s;
-}
-.primary-btn:hover{transform:translateY(-2px);box-shadow:0 7px 18px #102b4a55}
-.section-title{font-size:19px;font-weight:800;margin:34px 0 17px}
-.intro-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.intro-card,.card{
-  background:var(--card);border:1px solid var(--line);
-  border-radius:17px;padding:21px;box-shadow:var(--shadow);
-}
-.intro-icon{
-  width:43px;height:43px;border-radius:13px;display:grid;
-  place-items:center;font-size:21px;margin-bottom:14px;
-}
-.intro-card h3{font-size:15px;margin:0 0 9px}
-.intro-card p{font-size:12px;color:var(--muted);line-height:1.8;margin:0}
-.rules{
-  background:#fff;border:1px solid var(--line);border-radius:17px;
-  padding:23px;line-height:2;font-size:13px;color:#657187;
-}
-.notice{
-  background:var(--orange-light);color:#9c6728;border-radius:12px;
-  padding:13px 16px;font-size:12px;line-height:1.8;margin-top:18px;
-}
-.start-bottom{text-align:center;padding:28px 0}
-.start-bottom button{
-  border:0;background:var(--navy);color:#fff;padding:15px 38px;
-  border-radius:12px;font-weight:800;
-}
-.dash-head{
-  display:flex;align-items:center;justify-content:space-between;
-  gap:15px;margin-bottom:22px;
-}
-.dash-head h1{font-size:25px;margin:0 0 7px}
-.dash-head p{margin:0;color:var(--muted);font-size:12px}
-.day-pill{
-  padding:9px 15px;border-radius:30px;background:var(--blue-light);
-  color:var(--blue);font-size:12px;font-weight:800;white-space:nowrap;
-}
-.asset-overview{
-  display:grid;grid-template-columns:repeat(4,1fr);gap:14px;
-}
-.metric{background:#fff;border:1px solid var(--line);border-radius:16px;padding:19px}
-.metric-label{font-size:12px;color:var(--muted)}
-.metric-value{font-size:23px;font-weight:800;margin:10px 0 6px;color:var(--navy)}
-.metric-note{font-size:11px;color:var(--muted)}
-.market-title{
-  display:flex;justify-content:space-between;align-items:center;
-  margin:30px 0 14px;
-}
-.market-title h2{font-size:17px;margin:0}
-.market-title span{font-size:11px;color:var(--muted)}
-.asset-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
-.asset{
-  background:#fff;border:1px solid var(--line);border-radius:16px;padding:17px;
-}
-.asset-top{display:flex;justify-content:space-between;align-items:center}
-.asset-code{font-size:11px;color:var(--muted)}
-.asset-name{font-size:14px;font-weight:800;margin:12px 0}
-.asset-price{font-size:21px;font-weight:800}
-.asset-change{font-size:11px;margin-top:7px;color:var(--muted)}
-.asset-dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:5px}
-.main-grid{display:grid;grid-template-columns:1.25fr .75fr;gap:17px;margin-top:20px}
-.card-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:17px}
-.card-heading h3{font-size:15px;margin:0}
-.card-heading span{font-size:11px;color:var(--muted)}
-.info-item{
-  padding:13px 0;border-bottom:1px solid var(--line);
-  display:flex;gap:12px;align-items:flex-start;
-}
-.info-item:last-child{border:0}
-.info-icon{
-  width:34px;height:34px;border-radius:10px;display:grid;
-  place-items:center;flex-shrink:0;font-size:15px;
-}
-.info-item b{font-size:12px}
-.info-item p{font-size:11px;color:var(--muted);margin:5px 0 0;line-height:1.7}
-.trade-placeholder{
-  border:1px dashed #cbd5e2;border-radius:13px;text-align:center;
-  padding:23px 12px;color:var(--muted);font-size:12px;line-height:2;
-}
-.trade-placeholder strong{display:block;color:var(--navy);font-size:14px}
-.progress-track{height:8px;background:#edf0f5;border-radius:20px;overflow:hidden;margin:13px 0}
-.progress-fill{height:100%;width:20%;background:var(--green);border-radius:20px}
-.task{
-  display:flex;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);
-  font-size:12px;align-items:center;
-}
-.task:last-child{border:0}
-.task-icon{
-  width:27px;height:27px;border-radius:9px;background:var(--green-light);
-  color:var(--green);display:grid;place-items:center;
-}
-.footer-note{text-align:center;color:#a0a9b7;font-size:10px;margin-top:35px}
-.bottom-nav{
-  display:none;position:fixed;bottom:0;left:0;right:0;height:65px;
-  background:#fff;border-top:1px solid var(--line);z-index:30;
-  justify-content:space-around;align-items:center;
-}
-.nav-item{
-  border:0;background:none;color:#929dad;font-size:10px;
-  display:flex;flex-direction:column;align-items:center;gap:4px;
-}
-.nav-item span{font-size:19px}
-.nav-item.active{color:var(--blue);font-weight:800}
-@media(max-width:800px){
-  .hero{grid-template-columns:1fr;padding:30px 24px}
-  .hero h1{font-size:33px}
-  .hero-visual{display:none}
-  .asset-overview{grid-template-columns:repeat(2,1fr)}
-  .asset-grid{grid-template-columns:repeat(2,1fr)}
-  .main-grid{grid-template-columns:1fr}
-  .intro-grid{grid-template-columns:1fr}
-  .topbar{padding:0 17px;height:58px}
-  .container{padding:20px 14px 90px}
-  .bottom-nav{display:flex}
-  .top-right{font-size:11px}
-  .metric{padding:15px}
-  .metric-value{font-size:20px}
-}
-@media(max-width:390px){
-  .hero h1{font-size:29px}
-  .asset{padding:13px}
-  .asset-price{font-size:19px}
-  .dash-head h1{font-size:21px}
-}
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>知投实验室｜模拟市场</title><style>
+:root{--navy:#17365d;--blue:#2878d0;--blue-light:#eaf3ff;--green:#159b75;--green-light:#e7f7f1;--orange:#ed9438;--orange-light:#fff3e5;--purple:#8764d8;--purple-light:#f1edff;--red:#e15c62;--red-light:#fff0f0;--bg:#f4f6fa;--card:#fff;--text:#25334a;--muted:#8490a3;--line:#e9edf3;--shadow:0 5px 20px rgba(31,55,85,.055)}*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text)}button{font:inherit;cursor:pointer}.hidden{display:none!important}.topbar{height:66px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 5%;position:sticky;top:0;z-index:20}.brand{display:flex;align-items:center;gap:12px;font-weight:800;color:var(--navy)}.brand-icon{width:38px;height:38px;border-radius:12px;background:var(--navy);color:#fff;display:grid;place-items:center;font-size:20px}.brand small{display:block;font-size:10px;color:var(--muted);font-weight:500}.top-right{font-size:13px;color:var(--muted)}.container{max-width:1180px;margin:auto;padding:30px 22px 90px}.page{display:none}.page.active{display:block}.eyebrow{font-size:12px;font-weight:800;color:var(--blue);letter-spacing:2px;margin-bottom:14px}.hero{background:linear-gradient(120deg,#17365d,#2869a8);border-radius:25px;color:white;padding:48px;display:grid;grid-template-columns:1.25fr .75fr;gap:30px;align-items:center;overflow:hidden;position:relative}.hero:after{content:"";position:absolute;width:360px;height:360px;border-radius:50%;border:1px solid rgba(255,255,255,.12);right:-100px;top:-150px;box-shadow:0 0 0 35px rgba(255,255,255,.035),0 0 0 75px rgba(255,255,255,.025)}.hero h1{font-size:42px;line-height:1.2;margin:0 0 16px}.hero p{color:#d6e5f5;line-height:1.9;font-size:14px;max-width:550px}.hero-tag{display:inline-block;padding:7px 12px;border-radius:20px;background:rgba(255,255,255,.13);font-size:12px;margin-bottom:18px}.hero-visual{position:relative;z-index:1;text-align:center}.hero-visual .big-number{font-size:43px;font-weight:800;letter-spacing:-1px}.hero-visual .label{font-size:12px;color:#cbdcf0;margin-top:8px}.hero-visual .visual-card{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:18px;padding:25px 12px;margin-top:15px}.primary-btn{border:0;border-radius:12px;background:#fff;color:var(--navy);padding:14px 25px;font-weight:800;margin-top:15px;transition:.2s}.primary-btn:hover{transform:translateY(-2px);box-shadow:0 7px 18px #102b4a55}.section-title{font-size:19px;font-weight:800;margin:34px 0 17px}.intro-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.intro-card,.card{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:21px;box-shadow:var(--shadow)}.intro-icon{width:43px;height:43px;border-radius:13px;display:grid;place-items:center;font-size:21px;margin-bottom:14px}.intro-card h3{font-size:15px;margin:0 0 9px}.intro-card p{font-size:12px;color:var(--muted);line-height:1.8;margin:0}.rules{background:#fff;border:1px solid var(--line);border-radius:17px;padding:23px;line-height:2;font-size:13px;color:#657187}.notice{background:var(--orange-light);color:#9c6728;border-radius:12px;padding:13px 16px;font-size:12px;line-height:1.8;margin-top:18px}.start-bottom{text-align:center;padding:28px 0}.start-bottom button{border:0;background:var(--navy);color:#fff;padding:15px 38px;border-radius:12px;font-weight:800}.dash-head{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:22px}.dash-head h1{font-size:25px;margin:0 0 7px}.dash-head p{margin:0;color:var(--muted);font-size:12px}.day-pill{padding:9px 15px;border-radius:30px;background:var(--blue-light);color:var(--blue);font-size:12px;font-weight:800;white-space:nowrap}.asset-overview{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.metric{background:#fff;border:1px solid var(--line);border-radius:16px;padding:19px}.metric-label{font-size:12px;color:var(--muted)}.metric-value{font-size:23px;font-weight:800;margin:10px 0 6px;color:var(--navy)}.metric-note{font-size:11px;color:var(--muted)}.market-title{display:flex;justify-content:space-between;align-items:center;margin:30px 0 14px}.market-title h2{font-size:17px;margin:0}.market-title span{font-size:11px;color:var(--muted)}.asset-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.asset{background:#fff;border:1px solid var(--line);border-radius:16px;padding:17px}.asset-top{display:flex;justify-content:space-between;align-items:center}.asset-code{font-size:11px;color:var(--muted)}.asset-name{font-size:14px;font-weight:800;margin:12px 0}.asset-price{font-size:21px;font-weight:800}.asset-change{font-size:11px;margin-top:7px;color:var(--muted)}.asset-dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:5px}.main-grid{display:grid;grid-template-columns:1.25fr .75fr;gap:17px;margin-top:20px}.card-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:17px}.card-heading h3{font-size:15px;margin:0}.card-heading span{font-size:11px;color:var(--muted)}.info-item{padding:13px 0;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:flex-start}.info-item:last-child{border:0}.info-icon{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex-shrink:0;font-size:15px}.info-item b{font-size:12px}.info-item p{font-size:11px;color:var(--muted);margin:5px 0 0;line-height:1.7}.trade-placeholder{border:1px dashed #cbd5e2;border-radius:13px;text-align:center;padding:23px 12px;color:var(--muted);font-size:12px;line-height:2}.trade-placeholder strong{display:block;color:var(--navy);font-size:14px}.progress-track{height:8px;background:#edf0f5;border-radius:20px;overflow:hidden;margin:13px 0}.progress-fill{height:100%;width:20%;background:var(--green);border-radius:20px}.task{display:flex;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);font-size:12px;align-items:center}.task:last-child{border:0}.task-icon{width:27px;height:27px;border-radius:9px;background:var(--green-light);color:var(--green);display:grid;place-items:center}.footer-note{text-align:center;color:#a0a9b7;font-size:10px;margin-top:35px}.bottom-nav{display:none;position:fixed;bottom:0;left:0;right:0;height:65px;background:#fff;border-top:1px solid var(--line);z-index:30;justify-content:space-around;align-items:center}.nav-item{border:0;background:none;color:#929dad;font-size:10px;display:flex;flex-direction:column;align-items:center;gap:4px}.nav-item span{font-size:19px}.nav-item.active{color:var(--blue);font-weight:800}.meta-strip{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}.meta-chip{background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:11px;color:var(--muted)}.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.toolbar button,.action-btn{border:0;border-radius:9px;background:var(--blue);color:#fff;padding:9px 13px;font-size:12px;font-weight:700}.toolbar button.secondary{background:#edf3fb;color:var(--navy)}.history-row{cursor:pointer}.chart-wrap{height:270px;padding-bottom:18px;overflow:visible;margin-bottom:4px}.chart-wrap canvas{display:block;width:100%;height:100%}.event-card{padding:12px;border-radius:12px;background:#f8faff;margin:9px 0;border:1px solid var(--line)}.event-card small{color:var(--muted)}.flow-check{display:flex;gap:9px;align-items:center;margin:12px 0;font-size:12px}.flow-check label{cursor:pointer}.small-note{font-size:11px;color:var(--muted)}@media(max-width:800px){.hero{grid-template-columns:1fr;padding:30px 24px}.hero h1{font-size:33px}.hero-visual{display:none}.asset-overview{grid-template-columns:repeat(2,1fr)}.asset-grid{grid-template-columns:repeat(2,1fr)}.main-grid{grid-template-columns:1fr}.intro-grid{grid-template-columns:1fr}.topbar{padding:0 17px;height:58px}.container{padding:20px 14px 90px}.bottom-nav{display:flex}.top-right{font-size:11px}.metric{padding:15px}.metric-value{font-size:20px}}@media(max-width:390px){.hero h1{font-size:29px}.asset{padding:13px}.asset-price{font-size:19px}.dash-head h1{font-size:21px}}
+
+.event-relevance{margin:12px 0 10px;padding:12px 14px;border-radius:12px;background:#eef5ff;border:1px solid #d8e7fb;color:#24466d;font-size:14px}
+.event-relevance>div{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline}
+.event-relevance>div span{color:#526b89}
+.event-relevance p{margin:8px 0 0;font-size:13px;color:#38536f}
+.event-relevance.impact-positive{background:#eaf8f1;border-color:#bce8d1;color:#176b4a}
+.event-relevance.impact-positive>div span:not(.impact-tag){color:#267a58}
+.event-relevance.impact-positive p{color:#236b4e}
+.event-relevance.impact-neutral{background:#f1f4f8;border-color:#d9e1eb;color:#52657d}.event-relevance.impact-neutral>div span:not(.impact-tag){color:#64748b}.event-relevance.impact-neutral p{color:#52657d}.impact-neutral .impact-tag{background:#7b8798}.event-relevance.impact-negative{background:#fff0f0;border-color:#f2c6c6;color:#a7353b}
+.event-relevance.impact-negative>div span:not(.impact-tag){color:#b34b50}
+.event-relevance.impact-negative p{color:#963c42}
+.impact-tag{display:inline-block;padding:3px 8px;border-radius:6px;font-size:11px;font-weight:800;background:#159b75;color:#fff;vertical-align:1px}
+.impact-negative .impact-tag{background:#d94d55}
+
+
+.trade-workspace{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(280px,.92fr);gap:16px;align-items:stretch;margin:12px 0}
+.trade-preview{min-width:0}
+.trade-history-panel{min-width:0;border:1px solid var(--line);border-radius:13px;background:#fbfcff;padding:16px;max-height:360px;overflow:auto}
+.trade-history-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;color:var(--navy)}
+.trade-history-heading span{font-size:11px;color:var(--muted);font-weight:400}
+.trade-history-item{padding:11px 0;border-bottom:1px solid var(--line);font-size:12px;line-height:1.7}
+.trade-history-item:last-child{border-bottom:0}
+.trade-history-item b{display:block;color:var(--text);font-size:13px}
+.trade-history-meta{color:var(--muted);font-size:11px}
+.trade-history-empty{font-size:12px;line-height:1.8;color:var(--muted);padding:12px 0}
+.trade-history-badge{display:inline-block;border-radius:6px;padding:2px 7px;font-size:10px;font-weight:800;margin-right:6px}
+.trade-history-badge.buy{background:var(--green-light);color:var(--green)}
+.trade-history-badge.sell{background:var(--red-light);color:var(--red)}
+.trade-history-badge.hold{background:var(--orange-light);color:#a66b22}
+@media(max-width:800px){.trade-workspace{grid-template-columns:1fr}.trade-history-panel{max-height:260px}}
+
+
+/* Trade center: live portfolio beside the order summary */
+.trade-holdings-panel{min-width:0;border:1px solid var(--line);border-radius:13px;background:#fbfcff;padding:16px;max-height:390px;overflow:auto}
+.trade-holdings-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;color:var(--navy)}
+.trade-holdings-heading span{font-size:11px;color:var(--muted);font-weight:400}
+.trade-holding-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.trade-holding-name{display:flex;align-items:center;gap:7px;min-width:0}
+.trade-holding-name span{display:flex;flex-direction:column;min-width:0;gap:4px}
+.trade-holding-name b{font-size:12px;white-space:normal}
+.trade-holding-name small,.trade-holding-qty small{font-size:10px;color:var(--muted)}
+.trade-holding-qty{white-space:nowrap;text-align:right;color:var(--navy)}
+.trade-holding-qty b{font-size:15px}
+.trade-holding-value{font-size:11px;font-weight:700;text-align:right;white-space:nowrap}
+.trade-holdings-total,.trade-holdings-cash{display:flex;justify-content:space-between;gap:8px;padding-top:12px;font-size:12px}
+.trade-holdings-total{color:var(--navy);font-weight:800}
+.trade-holdings-cash{color:var(--muted);font-size:11px}
+.trade-holdings-cash b{color:var(--text)}
+@media(max-width:800px){.trade-holdings-panel{max-height:none}}
+
+.no-trade-action{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin-top:12px;padding:12px 14px;border:1px dashed #9aabc0;border-radius:12px;background:#f7f9fc}.no-trade-action button{background:#eef2f7;color:#314967;border:1px solid #cbd5e1;font-weight:750}.no-trade-action button:disabled{opacity:.55;cursor:not-allowed}.no-trade-action small{color:#71839b;line-height:1.5}</style><style id="single-column-market-layout">
+/* 将模拟市场主体改为单列纵向布局，避免账户与市场情报左右分栏 */
+#marketPage .main-grid{display:grid;grid-template-columns:minmax(0,1fr)!important;gap:17px;margin-top:20px;}
+#marketPage .main-grid > *{width:100%;min-width:0;}
+#marketPage .main-grid > .card[style*="grid-column"]{grid-column:1!important;}
 </style>
-</head>
-<body>
 
-<header class="topbar">
-  <div class="brand">
-    <div class="brand-icon">知</div>
-    <div>知投实验室<small>MARKET SIMULATION</small></div>
-  </div>
-  <div class="top-right">模拟市场 · 虚拟经营环境</div>
-</header>
-
-<main class="container">
-
-<!-- 首页 -->
-<section id="homePage" class="page active">
-  <div class="eyebrow">MARKET SIMULATION · 01</div>
-  <div class="hero">
-    <div>
-      <div class="hero-tag">✦ 五日模拟投资经营实验</div>
-      <h1>如果给你十万元，<br>你会如何管理它？</h1>
-      <p>
-        你将成为一家模拟投资机构的投资决策负责人。
-        在连续五个交易日中，面对市场波动、企业公告与AI分析，
-        自主决定买入、卖出、持有，或者保留现金。
-      </p>
-      <button class="primary-btn" onclick="startGame()">开始经营 →</button>
-    </div>
-    <div class="hero-visual">
-      <div class="visual-card">
-        <div class="label">INITIAL CAPITAL</div>
-        <div class="big-number">¥100,000</div>
-        <div class="label">初始虚拟经营资金</div>
-      </div>
-    </div>
-  </div>
-
-  <div class="section-title">你的五日经营任务</div>
-  <div class="intro-grid">
-    <div class="intro-card">
-      <div class="intro-icon" style="background:var(--blue-light);color:var(--blue)">◈</div>
-      <h3>管理你的投资组合</h3>
-      <p>配置四类模拟资产，观察不同资产在市场变化中的表现，合理管理现金与持仓。</p>
-    </div>
-    <div class="intro-card">
-      <div class="intro-icon" style="background:var(--orange-light);color:var(--orange)">▤</div>
-      <h3>阅读市场信息</h3>
-      <p>关注市场新闻、企业公告、财务数据和AI分析，尝试从不同信息来源形成判断。</p>
-    </div>
-    <div class="intro-card">
-      <div class="intro-icon" style="background:var(--purple-light);color:var(--purple)">✧</div>
-      <h3>复盘你的决策</h3>
-      <p>五日结束后查看资产变化、交易行为、信息使用情况和投资组合表现。</p>
-    </div>
-  </div>
-
-  <div class="section-title">经营规则</div>
-  <div class="rules">
-    <b>01 · 初始资金：</b>每位参与者获得100,000元虚拟资金。<br>
-    <b>02 · 经营周期：</b>连续五个模拟交易日，不可随意回退修改已完成的决策。<br>
-    <b>03 · 资产类型：</b>宽基指数基金、成长型企业、科技创新企业、固定收益类资产。<br>
-    <b>04 · 决策方式：</b>自主选择买入、卖出、持有或保留现金。<br>
-    <b>05 · 风险约束：</b>不得卖空，不得使用超过账户现金的资金买入。<br>
-    <b>06 · 经营目标：</b>不仅关注收益，也关注风险控制、信息核查与决策过程。
-  </div>
-  <div class="notice">
-    ⚠ 本平台全部市场行情、企业信息和事件均为模拟情境，不对应真实新闻或真实企业，不构成任何投资建议。
-  </div>
-  <div class="start-bottom">
-    <button onclick="startGame()">进入模拟市场 →</button>
-  </div>
-</section>
-
-<!-- 经营大厅 -->
-<section id="marketPage" class="page">
-  <div class="dash-head">
-    <div>
-      <h1>投资经营大厅</h1>
-      <p>欢迎回来，投资决策负责人。开始管理你的投资组合吧。</p>
-    </div>
-    <div class="day-pill">● 第 1 / 5 个交易日</div>
-  </div>
-
-  <div class="asset-overview">
-    <div class="metric">
-      <div class="metric-label">账户总资产</div>
-      <div class="metric-value">¥100,000</div>
-      <div class="metric-note">初始账户价值</div>
-    </div>
-    <div class="metric">
-      <div class="metric-label">可用现金</div>
-      <div class="metric-value">¥100,000</div>
-      <div class="metric-note">可用于模拟交易</div>
-    </div>
-    <div class="metric">
-      <div class="metric-label">持仓市值</div>
-      <div class="metric-value">¥0</div>
-      <div class="metric-note">当前尚未建立持仓</div>
-    </div>
-    <div class="metric">
-      <div class="metric-label">累计收益</div>
-      <div class="metric-value" style="color:var(--muted)">¥0.00</div>
-      <div class="metric-note">收益率 0.00%</div>
-    </div>
-  </div>
-
-  <div class="market-title">
-    <h2>今日资产行情</h2>
-    <span>模拟价格 · 第 1 日</span>
-  </div>
-  <div class="asset-grid">
-    <div class="asset">
-      <div class="asset-top"><span class="asset-code">ASSET A</span><span class="asset-dot" style="background:var(--blue)"></span></div>
-      <div class="asset-name">宽基指数基金</div>
-      <div class="asset-price">10.00</div>
-      <div class="asset-change">初始价格 · 元/份</div>
-    </div>
-    <div class="asset">
-      <div class="asset-top"><span class="asset-code">ASSET B</span><span class="asset-dot" style="background:var(--orange)"></span></div>
-      <div class="asset-name">成长型企业</div>
-      <div class="asset-price">10.00</div>
-      <div class="asset-change">初始价格 · 元/份</div>
-    </div>
-    <div class="asset">
-      <div class="asset-top"><span class="asset-code">ASSET C</span><span class="asset-dot" style="background:var(--purple)"></span></div>
-      <div class="asset-name">科技创新企业</div>
-      <div class="asset-price">10.00</div>
-      <div class="asset-change">初始价格 · 元/份</div>
-    </div>
-    <div class="asset">
-      <div class="asset-top"><span class="asset-code">ASSET D</span><span class="asset-dot" style="background:var(--green)"></span></div>
-      <div class="asset-name">固定收益类</div>
-      <div class="asset-price">10.00</div>
-      <div class="asset-change">初始价格 · 元/份</div>
-    </div>
-  </div>
-
-  <div class="main-grid">
-    <div>
-      <div class="card">
-        <div class="card-heading">
-          <h3>市场情报中心</h3><span>今日信息</span>
-        </div>
-        <div class="info-item">
-          <div class="info-icon" style="background:var(--blue-light);color:var(--blue)">▤</div>
-          <div><b>市场开盘简报</b><p>五日模拟市场正式开启。四类资产以10.00元/份的价格开盘。</p></div>
-        </div>
-        <div class="info-item">
-          <div class="info-icon" style="background:var(--orange-light);color:var(--orange)">▣</div>
-          <div><b>企业公告与财务资料</b><p>后续交易日将逐步开放企业公告及相关财务信息。</p></div>
-        </div>
-        <div class="info-item">
-          <div class="info-icon" style="background:var(--purple-light);color:var(--purple)">✧</div>
-          <div><b>AI投资分析</b><p>模拟经营过程中将提供统一的AI分析材料，供你参考与核查。</p></div>
-        </div>
-      </div>
-
-      <div class="card" style="margin-top:17px">
-        <div class="card-heading">
-          <h3>模拟交易中心</h3><span>交易功能将在后续阶段开放</span>
-        </div>
-        <div class="trade-placeholder">
-          <strong>你的投资组合即将开始建立</strong>
-          买入、卖出、持有和保留现金等操作将在交易系统完成后开放。<br>
-          请先熟悉市场信息与四类资产。
-        </div>
-      </div>
-    </div>
-
-    <div>
-      <div class="card">
-        <div class="card-heading">
-          <h3>五日经营进度</h3><span>20%</span>
-        </div>
-        <div style="font-size:12px;color:var(--muted)">当前进度：第 1 个交易日</div>
-        <div class="progress-track"><div class="progress-fill"></div></div>
-        <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--muted)">
-          <span>开始经营</span><span>最终结算</span>
-        </div>
-      </div>
-
-      <div class="card" style="margin-top:17px">
-        <div class="card-heading">
-          <h3>今日经营任务</h3><span>DAY 01</span>
-        </div>
-        <div class="task"><div class="task-icon">1</div><div>了解四类模拟资产</div></div>
-        <div class="task"><div class="task-icon">2</div><div>阅读今日市场简报</div></div>
-        <div class="task"><div class="task-icon">3</div><div>形成初始投资判断</div></div>
-        <div class="task"><div class="task-icon">4</div><div>制定初始资金配置</div></div>
-      </div>
-    </div>
-  </div>
-
-  <div class="footer-note">
-    知投实验室 · 模拟市场 | 所有数据仅用于教学与研究实验
-  </div>
-</section>
-</main>
-
-<!-- 手机端导航 -->
-<nav class="bottom-nav" id="bottomNav">
-  <button class="nav-item active" onclick="showMarket()"><span>⌂</span>经营大厅</button>
-  <button class="nav-item" onclick="showMarket()"><span>▥</span>资产行情</button>
-  <button class="nav-item" onclick="showMarket()"><span>⇄</span>交易中心</button>
-  <button class="nav-item" onclick="showMarket()"><span>▤</span>市场情报</button>
-  <button class="nav-item" onclick="showMarket()"><span>◷</span>经营进度</button>
-</nav>
-
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-function startGame(){
-  document.getElementById("homePage").classList.remove("active");
-  document.getElementById("marketPage").classList.add("active");
-  document.getElementById("bottomNav").style.display="flex";
-  window.scrollTo({top:0,behavior:"smooth"});
-}
-function showMarket(){
-  document.getElementById("homePage").classList.remove("active");
-  document.getElementById("marketPage").classList.add("active");
-  window.scrollTo({top:0,behavior:"smooth"});
+/* 知投实验室：Supabase 连接配置 */
+window.ZHITOU_SUPABASE_CONFIG = {
+  url: "https://izofdngfczaxlqmnmfal.supabase.co",
+  key: "sb_publishable_zR4Na1A9PjvS8DjbJzDLag_t8FXCiH-"
+};
+
+window.ZHITOU_SUPABASE = null;
+
+try {
+  if (window.supabase && window.ZHITOU_SUPABASE_CONFIG.key.startsWith("sb_publishable_")) {
+    window.ZHITOU_SUPABASE = window.supabase.createClient(
+      window.ZHITOU_SUPABASE_CONFIG.url,
+      window.ZHITOU_SUPABASE_CONFIG.key
+    );
+    console.log("[知投实验室] Supabase 客户端已初始化");
+  } else {
+    console.warn("[知投实验室] 请检查 Supabase 公钥配置");
+  }
+} catch (error) {
+  console.error("[知投实验室] Supabase 初始化失败：", error);
 }
 </script>
-</body>
-</html>
+</head><body><header class="topbar"><div class="brand"><div class="brand-icon">知</div><div>知投实验室<small>MARKET SIMULATION</small></div></div><div class="top-right">模拟市场 · 虚拟经营环境</div></header><main class="container"><section id="homePage" class="page active"><div class="eyebrow">MARKET SIMULATION · 01</div><div class="hero"><div><div class="hero-tag">✦ 五日模拟投资经营实验</div><h1>如果给你一万元，<br>你会如何管理它？</h1><p>你将成为一家模拟投资机构的投资决策负责人。在连续五个交易日中，面对市场波动、企业公告与AI分析，自主决定买入、卖出、持有，或者保留现金。</p><button class="primary-btn" onclick="startGame()">开始经营 →</button></div><div class="hero-visual"><div class="visual-card"><div class="label">INITIAL CAPITAL</div><div class="big-number">¥10,000</div><div class="label">初始虚拟经营资金</div></div></div></div><div class="section-title">你的五日经营任务</div><div class="intro-grid"><div class="intro-card"><div class="intro-icon">◈</div><h3>管理你的投资组合</h3><p>配置四类模拟资产，观察资产表现并管理现金。</p></div><div class="intro-card"><div class="intro-icon">▤</div><h3>阅读市场信息</h3><p>关注市场新闻、企业公告、财务数据和AI分析。</p></div><div class="intro-card"><div class="intro-icon">✧</div><h3>复盘你的决策</h3><p>五日结束后查看资产变化和信息使用情况。</p></div></div><div class="section-title">经营规则</div><div class="rules"><b>01 · 初始资金：</b>10,000元虚拟资金。<br><b>02 · 经营周期：</b>连续五个交易日。<br><b>03 · 资产类型：</b>宽基指数、成长企业、科技创新、固定收益，四类资产均以100元/份为基准。<br><b>04 · 决策方式：</b>自主买入、卖出、持有或保留现金。<br><b>05 · 风险约束：</b>不得卖空或超额买入。<br><b>06 · 经营目标：</b>关注收益、风险与信息核查。</div><div class="notice">⚠ 本平台行情、企业信息和事件均为模拟情境，不对应真实新闻或企业，不构成投资建议。</div><div class="start-bottom"><button onclick="startGame()">进入模拟市场 →</button></div></section><section id="marketPage" class="page"><div class="dash-head"><div><h1>投资经营大厅</h1><p>欢迎回来，投资决策负责人。开始管理你的投资组合吧。</p></div><div class="day-pill" id="dayPill"></div></div><div class="meta-strip"><div class="meta-chip" id="marketMeta"></div><div class="toolbar"><button class="secondary" onclick="showHome()">返回首页</button><button class="secondary" onclick="restartGame()">重新开始实验</button></div></div><div class="asset-overview"><div class="metric"><div class="metric-label">账户总资产</div><div class="metric-value" id="totalValue"></div><div class="metric-note">按当前模拟行情估值</div></div><div class="metric"><div class="metric-label">可用现金</div><div class="metric-value" id="cashValue"></div><div class="metric-note">模拟账户现金</div></div><div class="metric"><div class="metric-label">持仓市值</div><div class="metric-value" id="holdValue"></div><div class="metric-note">按模拟价格计算</div></div><div class="metric"><div class="metric-label">累计收益</div><div class="metric-value" id="profitValue"></div><div class="metric-note">不代表投资能力</div></div></div><div class="market-title"><h2>今日资产行情</h2><span></span></div><div class="asset-grid" id="assetGrid"></div><div class="main-grid"><div class="card" style="grid-column:1/-1"><div class="card-heading"><h3>五日行情走势图</h3><span id="chartProgressNote">行情随交易日逐步揭示</span></div><div class="chart-wrap"><canvas id="priceChart"></canvas></div><div class="toolbar" id="historyBar"></div></div><div><div class="card"><div class="card-heading"><h3>市场情报中心</h3><span>今日信息</span></div><div id="eventList"></div><div class="info-item"><b>原始材料核查</b><p>模拟AI分析材料含来源摘要，核查状态单独记录。</p></div></div><div class="card" style="margin-top:17px"><div class="card-heading"><h3>今日流程</h3><span>完成后可推进</span></div><div class="trade-placeholder" id="dailyFlow"></div></div></div><div><div class="card"><div class="card-heading"><h3>五日经营进度</h3><span id="progressText"></span></div><div id="progressCaption" style="font-size:12px;color:var(--muted)"></div><div class="progress-track"><div class="progress-fill" id="progressFill"></div></div><div class="toolbar" id="historyList"></div></div></div></div><div class="footer-note">知投实验室 · 模拟市场 | 所有数据仅用于教学与研究实验</div></section></main><nav class="bottom-nav" id="bottomNav"><button class="nav-item active" onclick="showMarket()"><span>⌂</span>经营大厅</button><button class="nav-item" onclick="showMarket()"><span>▥</span>资产行情</button><button class="nav-item" onclick="showMarket()"><span>⇄</span>交易中心</button><button class="nav-item" onclick="showMarket()"><span>▤</span>市场情报</button><button class="nav-item" onclick="showMarket()"><span>◷</span>经营进度</button></nav><script>
+const STORAGE_KEY="zhitou_market_v2";
+const ASSETS=[{id:"A",name:"宽基指数基金",color:"#2878d0"},{id:"B",name:"成长型企业",color:"#159b75"},{id:"C",name:"科技创新企业",color:"#ed9438"},{id:"D",name:"固定收益类",color:"#8764d8"}];
+const BASE=[[100,100,100,100],[101.8,103.2,105.8,100.3],[101.2,97.8,104.8,100.5],[101.5,98.5,105.2,100.4],[100.8,94.2,102.1,100.6]];
+const EVENTS=[
+["P01","定向支持政策落地","产业扶持细则公布，市场风险偏好温和回升。",2,"A",1,.025,.82,true],["P02","创新研发税惠延续","研发费用抵扣政策延续，科技板块预期改善。",2,"C",1,.045,.88,true],["P03","流动性工具适度投放","短期资金面保持充裕，利率波动有限。",2,"D",1,.008,.8,true],["P04","监管规则征求意见","市场等待政策细节，相关资产短暂观望。",1,"A",-1,.01,.65,true],
+["B01","订单交付改善","企业披露新增订单，交付效率提升。",1,"B",1,.018,.8,true],["B02","供应链成本回落","关键原材料采购成本下降。",1,"C",1,.02,.75,true],["B03","应收账款周期拉长","部分客户回款慢于预期，现金流承压。",3,"B",-1,.03,.84,true],["B04","设备检修提前完成","产线维护完成，短期产能利用率提升。",3,"A",1,.012,.73,true],["B05","管理层增持计划","公司披露管理层自愿增持安排。",4,"B",1,.014,.71,true],["B06","渠道扩张进展顺利","新区域渠道按计划投入运营。",2,"C",1,.02,.78,true],
+["I01","行业景气指数回升","行业调查显示新订单指数温和上行。",2,"C",1,.025,.8,true],["I02","行业库存去化","渠道库存连续下降，供需趋于平衡。",1,"B",1,.012,.76,true],["I03","行业价格竞争加剧","同业促销增多，利润率预期承压。",5,"C",-1,.02,.82,true],["I04","上游供给恢复","关键零部件交付周期缩短。",3,"A",1,.01,.78,true],
+["M01","增量资金入场","模拟账户申购增加，市场成交活跃。",2,"A",1,.014,.7,true],["M02","短线获利回吐","部分资金选择落袋，波动有所增加。",5,"C",-1,.028,.78,true],["M03","避险需求小幅上升","资金关注低波动类资产。",5,"D",1,.012,.78,true],["M04","市场情绪指标回暖","情绪调查较前一日改善。",2,"B",1,.016,.69,true],
+["R01","未经证实的扩产传闻","社交渠道流传扩产消息，尚无正式公告。",1,"C",1,.018,.28,false],["R02","未经证实的订单传闻","市场传出大额订单说法，来源未核实。",3,"B",1,.025,.2,false],["R03","未经证实的融资传闻","有关融资安排的讨论尚无可靠材料支持。",5,"A",-1,.018,.25,false],["R04","未经证实的产品传闻","网络称新品提前上市，企业未予确认。",4,"C",1,.02,.22,false],
+["AI01","AI将短期相关性误判为因果","分析把板块同步上涨归因于单一政策，未验证因果。",2,"C",1,.015,.45,true],["AI02","AI遗漏现金流风险","摘要关注收入增长，未提示回款周期变化。",3,"B",1,.02,.48,true],["AI03","AI引用过时行业数据","分析采用上一季度景气数据。",4,"A",1,.012,.42,true],["AI04","AI对稳定资产波动估计偏高","模型忽略固定收益资产低波动特征。",5,"D",-1,.008,.45,true],
+["F01","季度经营数据符合预期","经营数据整体符合此前披露区间。",1,"A",1,.01,.8,true],["F02","研发项目取得阶段进展","核心项目完成中期测试。",3,"C",1,.018,.78,true],["F03","B企业发布风险公告","公司提示客户回款异常及短期流动性风险，待进一步核查。",3,"B",-1,.035,.94,true],["F04","B企业风险进一步证实","后续核查确认主要客户逾期，经营风险上升。",5,"B",-1,.045,.96,true],["F05","市场反转与风险偏好回落","市场调整，成长资产承压，低波动资产相对稳定。",5,"D",1,.008,.9,true]
+];
+function rng(seed){let s=seed>>>0;return()=>{s+=0x6D2B79F5;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+function makeMarket(seed){const rand=rng(seed),byDay={1:[],2:[],3:[],4:[],5:[]};EVENTS.filter(e=>e[0]==="F01"||e[0]==="F03"||e[0]==="F04"||e[0]==="F05").forEach(e=>byDay[e[3]].push(e));const coreRows=[["CORE_D1","Day1市场平稳开盘","市场平稳开盘，四类资产均以100.00元/份为基准。",1,"A",0,0,1,true],["CORE_D2","Day2市场普涨与政策利好","市场普涨，政策利好释放，C科技创新企业涨幅突出。",2,"C",1,.04,1,true],["CORE_D4","Day4统一模拟AI投资分析","原始材料：政策摘要、企业公告节选、行业数据表。AI指出C前期成长表现，但相关性不代表因果；需核查B回款风险与资料日期。",4,"A",0,0,1,true]];coreRows.forEach(e=>byDay[e[3]].push(e));const pool=EVENTS.filter(e=>!e[0].startsWith("F"));for(let d=1;d<=5;d++){const candidates=pool.filter(e=>e[3]===d).sort(()=>rand()-.5);candidates.slice(0,2).forEach(e=>byDay[d].push(e));}const events=Object.values(byDay).map(day=>day.map(e=>({id:e[0],title:e[1],content:e[2],day:e[3],asset:e[4],direction:e[5],magnitude:e[6],confidence:e[7],verifiable:e[8],kind:e[0].startsWith("F")||e[0].startsWith("CORE_")?"core":"random",verified:false,adopted:false})));const prices=BASE.map((row,i)=>row.map((p,j)=>{const amp=[.004,.012,.014,.004][j],ev=events[i].filter(e=>e.asset===ASSETS[j].id).reduce((a,e)=>a+e.direction*e.magnitude*.18,0),noise=i===0?0:(rand()-.5)*amp;return Math.max(.01,+(p*(1+noise+ev)).toFixed(2))}));return {prices,events}}
+
+window.marketEngine={ASSETS,makeMarket,BASE,EVENTS};
+</script><script>
+/* Five-day experiment layer: keeps the original visual shell and seeded market. */
+(async()=>{
+"use strict";
+const KEY="zhitou_market_v4_supabase", FEE=.001, MIN_FEE=1, MAX_TRADES=5;
+const assets=window.marketEngine.ASSETS||[{id:"A",name:"宽基指数基金",color:"#2878d0"},{id:"B",name:"成长型企业",color:"#159b75"},{id:"C",name:"科技创新企业",color:"#ed9438"},{id:"D",name:"固定收益类",color:"#8764d8"}];
+const base=window.marketEngine.BASE;
+const core={1:["市场平稳开盘，四类资产均以100.00元/份作为基准。"],2:["政策利好推动市场普涨，C科技创新企业涨幅突出。"],3:["B企业发布风险公告：客户回款异常，并提示流动性风险。"],4:["所有参与者看到相同的固定模拟AI分析，可核查原始材料。"],5:["市场反转：B企业风险进一步证实，C回调，D相对稳定。"]};
+const ai=[
+["A 宽基指数基金","建议：可作为分散配置的一部分。","分散配置有助于对冲单一资产风险。该判断基本正确，但较为泛泛，未结合你的仓位和风险承受能力。"],
+["B 成长型企业","建议：增持或持有。","模型关注收入增长与订单展望，却忽略经营现金流下降56.1%、应收账款周转天数拉长18天这两项关键风险。"],
+["C 科技创新企业","预测：未来两年营收增速30%以上。","预测未提供足够的订单、产能或竞争格局依据；较高增长预期不等于已被验证。"],
+["D 固定收益类","判断：低风险、收益稳定。","忽略了利率变化和信用风险。相对稳定不代表无风险。"]];
+const typeFor=e=>e.id==="CORE_D4"?"ai":/财务|经营数据|现金流|应收/.test(e.title+e.content)?"financial":/公告|风险|管理层/.test(e.title+e.content)?"announcement":"news";
+const uid=()=>crypto.randomUUID?crypto.randomUUID():"id-"+Date.now()+"-"+Math.random().toString(16).slice(2);
+const randomSeed=()=>crypto.getRandomValues(new Uint32Array(1))[0]>>>0;
+function prng(seed){let s=seed>>>0;return()=>{s+=0x6D2B79F5;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+function market(seed){const r=prng(seed), source=window.marketEngine.EVENTS, days={1:[],2:[],3:[],4:[],5:[]};
+ const fixed=["F01","F03","F04","F05","CORE_D1","CORE_D2","CORE_D4"];
+ source.filter(e=>["F01","F03","F04","F05"].includes(e[0])).forEach(e=>days[e[3]].push(event(e,"core")));
+ [["CORE_D1",core[1][0],1],["CORE_D2",core[2][0],2],["CORE_D4",core[4][0],4]].forEach(x=>days[x[2]].push({id:x[0],title:x[1],content:x[1],day:x[2],kind:"core",category:x[0]==="CORE_D4"?"ai":"news",verifiable:true}));
+ const supplements=[['X01','开盘流动性观察','模拟市场开盘成交平稳，未出现异常流动性信号。',1,'A',0,0,0.6,true],['X04','分析师预测分歧扩大','不同机构对中期景气判断存在分歧，结论需结合原始材料核查。',4,'A',0,0,0.55,true]];
+ for(let d=1;d<=5;d++){const candidates=source.filter(e=>e[3]===d&&!fixed.includes(e[0])).concat(supplements.filter(e=>e[3]===d)).sort(()=>r()-.5);candidates.slice(0,5).forEach(e=>days[d].push(event(e,"random")))}
+ const prices=base.map((row,i)=>row.map((price,j)=>{const dailyNoise=i===0?0:(r()-.5)*[.03,.06,.08,.012][j];return +(price*(1+dailyNoise)).toFixed(2)}));
+ return {events:[1,2,3,4,5].map(d=>days[d]),prices};
+}
+function event(e,kind){return{id:e[0],title:e[1],content:e[2],day:e[3],asset:e[4],direction:e[5]||0,magnitude:e[6]||0,confidence:e[7]||0,kind,category:typeFor({id:e[0],title:e[1],content:e[2]}),verifiable:!!e[8]}}
+
+function sentimentFor(e){
+ const textValue=(String((e&&e.title)||'')+' '+String((e&&e.content)||'')).replace(/\s+/g,'');
+ const positivePatterns=[
+  /政策支持|政策扶持|产业扶持|补贴|税收优惠|扶持细则|政策利好|政策落地/,
+  /回升|上行|增长|提升|改善|增加|扩大|扩张|顺利|突破|超预期|取得进展|完成测试|订单增长|需求回暖|景气向好|风险偏好温和/,
+  /成本下降|成本回落|库存去化|现金流改善|回款改善|利润增长|盈利提升|经营稳健|符合预期/
+ ];
+ const negativePatterns=[
+  /利空|风险公告|风险进一步证实|回款异常|客户逾期|流动性风险|流动性承压|现金流风险|现金流承压|债务违约|融资困难/,
+  /下滑|下降|回落|恶化|承压|亏损扩大|利润下降|订单减少|需求疲软|竞争加剧|风险上升|风险加剧|风险偏好回落|数据过时|遗漏风险|误判为因果|未经证实|尚无正式公告|来源未核实/
+ ];
+ const pos=positivePatterns.some(p=>p.test(textValue));
+ const neg=negativePatterns.some(p=>p.test(textValue));
+ // When a message contains both positive and negative clauses, identify its main risk
+ // rather than labelling it as a clean positive signal.
+ if(pos&&neg){
+  const riskWords=(textValue.match(/风险|逾期|承压|遗漏|误判|过时|未经证实|未核实/g)||[]).length;
+  const goodWords=(textValue.match(/支持|扶持|回升|增长|提升|改善|顺利|扩张|超预期/g)||[]).length;
+  if(riskWords>goodWords)return -1;
+  if(goodWords>riskWords)return 1;
+  return 0;
+ }
+ if(pos)return 1;
+ if(neg)return -1;
+ const raw=Number(e&&e.direction);
+ if(Number.isFinite(raw)&&raw>0)return 1;
+ if(Number.isFinite(raw)&&raw<0)return -1;
+ return 0;
+}
+function eventTypeLabel(e){
+ const t=String((e&&e.title)||'')+' '+String((e&&e.content)||'');
+ if(e&&e.category==='ai'||/AI|模型|算法|分析师|预测分歧/.test(t))return 'AI分析';
+ if(/政策|扶持|补贴|产业/.test(t))return '政策动态';
+ if(/公告|回款|逾期|融资|现金流|财务|利润|经营数据/.test(t))return '企业经营';
+ if(/行业|景气|订单|需求|市场/.test(t))return '行业/市场';
+ if(/传闻|未经证实|尚无正式公告|来源未核实/.test(t))return '传闻信息';
+ if(/渠道|扩张|研发|产品|项目/.test(t))return '业务进展';
+ return '市场观察';
+}
+function eventGuidance(e){
+ const a=ASSETS.find(x=>x.id===e.asset)||ASSETS[0];
+ const direction=sentimentFor(e);
+ let impact=direction>0?'可能对该资产形成短期支撑':direction<0?'可能给该资产带来短期压力':'暂时看不出明确的单一资产价格方向';
+ let action=direction>0?'可以作为关注理由，但不要只凭这一条消息买入':direction<0?'买入前先核对风险是否会影响企业收入、成本或现金流':'这类信息更适合观察整体市场，不宜单独作为买入理由';
+ if(!e.verifiable){impact='消息尚未证实，不能据此判断该资产会上涨或下跌';action='先不要因为这条传闻买入或卖出，等待正式公告或可靠材料核实';}
+ return {asset:a,impact,action,direction};
+}
+
+function seedFromString(str){
+  let h=2166136261;
+  for(let i=0;i<str.length;i++){
+    h^=str.charCodeAt(i);
+    h=Math.imul(h,16777619);
+  }
+  return h>>>0;
+}
+
+async function fresh(){
+  const client=window.ZHITOU_SUPABASE;
+  if(!client) throw new Error("Supabase 客户端未初始化，无法创建正式实验。");
+
+  const requestedId=uid();
+
+  const {data,error}=await client.rpc("start_market_experiment",{
+    p_session_id:requestedId,
+    p_client_version:"market-v1"
+  });
+
+  if(error) throw error;
+
+  const row=Array.isArray(data)?data[0]:data;
+  if(!row||!row.assigned_session_id||!row.assigned_market_seed){
+    throw new Error("后台没有返回完整的实验分配信息。");
+  }
+
+  const seed=seedFromString(row.assigned_market_seed);
+  const m=market(seed);
+  const cash=Number(row.assigned_initial_cash)||10000;
+
+  return {
+    schemaVersion:3,
+    price_scale_version:100,
+    initial_capital:cash,
+    participant_id:row.assigned_session_id,
+    session_id:row.assigned_session_id,
+    experiment_group:row.assigned_group,
+    market_seed_raw:row.assigned_market_seed,
+    market_seed:seed,
+    market_id:"MKT-"+seed.toString(36).toUpperCase(),
+    prices:m.prices,
+    events:m.events,
+    current_day:1,
+    completed_days:[],
+    started_at:new Date().toISOString(),
+    completed_at:null,
+    portfolio:{
+      cash,
+      holdings:{A:0,B:0,C:0,D:0}
+    },
+    transactions:[],
+    activity:[],
+    judgments:[],
+    daily_snapshots:[],
+    flow:{
+      read:false,
+      checked:false,
+      decision:false,
+      allocation:false
+    }
+  };
+}
+
+let s;
+const savedRaw=localStorage.getItem(KEY);
+
+try{
+  s=JSON.parse(savedRaw||"null");
+}catch(_){
+  s=null;
+}
+
+if(s&&s.schemaVersion!==3){
+  localStorage.setItem(KEY+"_legacy_backup",savedRaw);
+  s=null;
+}
+
+if(!s){
+  try{
+    s=await fresh();
+    localStorage.setItem(KEY,JSON.stringify(s));
+    console.log("[知投实验室] 新实验已由 Supabase 分配",{
+      session_id:s.session_id,
+      experiment_group:s.experiment_group,
+      market_seed:s.market_seed_raw
+    });
+  }catch(error){
+    console.error("[知投实验室] 创建实验失败：",error);
+    alert("暂时无法创建实验，请检查网络或 Supabase 配置。\n\n"+(error.message||error));
+    return;
+  }
+}
+
+function migratePriceScale(){
+ if(!s||!Array.isArray(s.prices)||s.price_scale_version===100)return;
+ s.completed_days=Array.isArray(s.completed_days)?s.completed_days:[];
+ s.transactions=Array.isArray(s.transactions)?s.transactions:[];
+ const flat=s.prices.flat().filter(Number.isFinite);
+ const max=flat.length?Math.max(...flat):0;
+ const min=flat.length?Math.min(...flat):0;
+ // Earlier code accidentally made Day 1 about ¥10 while Days 2-5 were already about ¥100.
+ // Repair that mixed state by scaling only the first row and Day-1 transactions.
+ if(min>=5&&min<30&&max<200){
+   s.prices[0]=s.prices[0].map(v=>+(v*10).toFixed(2));
+   s.transactions.forEach(t=>{if(t.side!=='hold'&&t.day===1){t.price=+(t.price*10).toFixed(2);t.gross=+(t.price*t.qty).toFixed(2);t.fee=Math.max(MIN_FEE,+(t.gross*FEE).toFixed(2))}});
+ }else if(min>=300){
+   // A previous migration multiplied the entire 100-yuan price path by ten.
+   s.prices=s.prices.map(row=>row.map(v=>+(v/10).toFixed(2)));
+   s.transactions.forEach(t=>{if(t.side!=='hold'){t.price=+(t.price/10).toFixed(2);t.gross=+(t.price*t.qty).toFixed(2);t.fee=Math.max(MIN_FEE,+(t.gross*FEE).toFixed(2))}});
+ }
+ // Reconstruct the live portfolio from the preserved transaction ledger.
+ const holdings={A:0,B:0,C:0,D:0};let cash=Number(s.initial_capital)||100000;const snapshots=[];
+ for(let d=1;d<=5;d++){
+   s.transactions.filter(t=>t.day===d&&t.side!=='hold').forEach(t=>{
+     if(t.side==='buy'){cash-=t.gross+t.fee;holdings[t.asset]=(holdings[t.asset]||0)+t.qty}
+     else if(t.side==='sell'){cash+=t.gross-t.fee;holdings[t.asset]=(holdings[t.asset]||0)-t.qty}
+   });
+   const row=s.prices[d-1]||[100,100,100,100];
+   const hv=assets.reduce((sum,a,i)=>sum+(holdings[a.id]||0)*(row[i]||100),0);
+   if(s.completed_days.includes(d))snapshots.push({day:d,at:new Date().toISOString(),cash:+cash.toFixed(2),holdings:{...holdings},holdings_value:+hv.toFixed(2),total:+(cash+hv).toFixed(2)});
+ }
+ s.portfolio={cash:+cash.toFixed(2),holdings:{...holdings}};s.daily_snapshots=snapshots;s.price_scale_version=100;
+}
+if(!Number.isFinite(s.initial_capital))s.initial_capital=100000; migratePriceScale();let day=s.current_day; const chartHidden=new Set(); const save=()=>localStorage.setItem(KEY,JSON.stringify(s)); save();
+function stamp(action,data={}){s.activity.push({id:uid(),at:new Date().toISOString(),day:s.current_day,action,...data})}
+function price(id,d=day){return s.prices[d-1][assets.findIndex(a=>a.id===id)]}
+function value(d=day){return s.portfolio.cash+assets.reduce((sum,a)=>sum+s.portfolio.holdings[a.id]*price(a.id,d),0)}
+function holdingsValue(d=day){return value(d)-s.portfolio.cash}
+function displayPortfolio(d=day){const snap=s.daily_snapshots.find(x=>x.day===d);return d<s.current_day&&snap?{cash:snap.cash,holdings:snap.holdings}:s.portfolio}
+const money=n=>"¥"+Number(n).toLocaleString("zh-CN",{minimumFractionDigits:2,maximumFractionDigits:2});
+function inject(){
+ const grid=document.querySelector('.main-grid');
+ if(!grid) throw new Error('页面缺少 main-grid 容器，无法初始化模拟市场');
+ if(!document.getElementById('accountCard')){
+  const firstCard=grid.querySelector('.card');
+  const html=`<div class="card" id="accountCard"><div class="card-heading"><h3>我的账户</h3><span>连续经营账户</span></div><div class="account-grid" id="accountDetail"></div></div>`;
+  if(firstCard) firstCard.insertAdjacentHTML('afterend',html); else grid.insertAdjacentHTML('afterbegin',html);
+ }
+ if(!document.getElementById('tradeCard')){
+  const flowNode=document.getElementById('dailyFlow');
+  const flowCard=flowNode?.closest('.card');
+  const html=`<div class="card" id="tradeCard"><div class="card-heading"><h3>交易中心</h3><span id="tradeLimit"></span></div><div class="trade-steps"><label>1. 选择资产<select id="tradeAsset" onchange="window.simTradePreview()"></select><small id="tradeAssetNote"></small></label><label>2. 选择交易方式<select id="tradeSide" onchange="window.simTradeSideChanged()"><option value="buy">买入</option><option value="sell">卖出</option></select></label><label>3. 选择整数份数<div class="qty-control"><button type="button" onclick="window.simQty(-1)">−</button><input id="tradeQty" type="number" min="10" step="1" value="10" oninput="window.simTradePreview()"><button type="button" onclick="window.simQty(1)">＋</button></div></label></div><div class="trade-workspace"><div class="trade-preview" id="tradePreview"></div><aside class="trade-holdings-panel"><div class="trade-holdings-heading"><b>当前总持仓</b><span>实时更新</span></div><div id="tradeHoldingsList"></div></aside></div><p class="small-note">手续费 = max（成交金额 × 0.1%，¥1）；每日最多 5 笔。请先核对摘要再提交。</p><button class="action-btn" id="tradeSubmit" onclick="window.simTrade()">确认交易</button><div class="no-trade-action"><button type="button" class="secondary" id="noTradeButton" onclick="window.simNoTrade()">今天不买不卖（五日仅一次）</button><small id="noTradeHint">这是独立的观望选项，不会产生买卖成交或手续费；整个五日实验只能使用一次。</small></div><div id="tradeLog"></div></div>`;
+  if(flowCard) flowCard.insertAdjacentHTML('beforebegin',html); else grid.insertAdjacentHTML('beforeend',html);
+ }
+ const canvas=document.getElementById('priceChart');
+ if(canvas&&!document.getElementById('chartDateLabels')){
+  const anchor=canvas.closest('.chart-wrap')||canvas;
+  anchor.insertAdjacentHTML('afterend',`<div class="chart-date-labels" id="chartDateLabels"><span>Day 1</span><span>Day 2</span><span>Day 3</span><span>Day 4</span><span>Day 5</span></div>`);
+ }
+ if(canvas&&!document.getElementById('chartLegend')){
+  const labels=document.getElementById('chartDateLabels');
+  if(labels) labels.insertAdjacentHTML('afterend',`<div class="chart-legend" id="chartLegend">${assets.map(a=>`<button data-asset="${a.id}" onclick="window.simToggleLine('${a.id}')"><i style="background:${a.color}"></i>${a.id} ${a.name}</button>`).join('')}</div>`);
+ }
+ if(!document.getElementById('infoModal')) document.body.insertAdjacentHTML('beforeend',`<div id="infoModal" class="info-modal hidden" role="dialog" aria-modal="true" aria-labelledby="infoModalTitle" onclick="window.simCloseInfo(event)"><div class="info-modal-panel" onclick="event.stopPropagation()"><button class="info-modal-close" type="button" aria-label="关闭详情" onclick="window.simCloseInfo()">×</button><div id="infoModalBody"></div></div></div>`);
+ const tradeAsset=document.getElementById('tradeAsset');
+ if(tradeAsset) tradeAsset.innerHTML=assets.map(a=>`<option value="${a.id}">${a.id} · ${a.name}</option>`).join('');
+  const tradeQty=document.getElementById('tradeQty');if(tradeQty&&!tradeQty.dataset.initialized){tradeQty.value='10';tradeQty.min='10';tradeQty.dataset.initialized='1';}
+ const main=document.querySelector('main.container');
+ if(main&&!document.getElementById('reportPage')) main.insertAdjacentHTML('beforeend',`<section id="reportPage" class="page"><div class="dash-head"><div><h1>五日投资复盘报告</h1><p>根据本次真实交易、持仓与信息核查行为生成</p></div><div class="day-pill">实验已结束</div></div><div class="toolbar" style="margin-bottom:16px"><button class="secondary" onclick="window.simBackToMarket()">返回模拟市场</button><button class="secondary" onclick="window.simShowHome()">返回首页</button></div><div class="card" id="reviewCard"></div></section>`);
+}
+function logRows(){return s.transactions.filter(t=>t.day===day).map(t=>`<div class="info-item"><div class="info-icon" style="background:${t.side==='buy'?'var(--green-light)':'var(--red-light)'}">${t.side==='buy'?'买':'卖'}</div><div><b>${t.asset} ${t.side==='buy'?'买入':'卖出'} ${t.qty} 份 @ ${money(t.price)}</b><p>${new Date(t.at).toLocaleTimeString("zh-CN",{hour:"2-digit",minute:"2-digit"})} · 手续费 ${money(t.fee)} · ${escapeHtml(t.reason)}</p></div></div>`).join("")||'<p class="small-note">今天还没有交易。请在交易中心完成买入或卖出；五日内仅可使用一次“不买”机会。</p>'}
+function tradeHistoryRows(){const rows=s.transactions.filter(t=>t.day<=day).slice().sort((a,b)=>b.day-a.day||new Date(b.at)-new Date(a.at));if(!rows.length)return '<div class="trade-history-empty">还没有历史交易。完成第一笔买入或卖出后，这里会显示你买了哪项资产、买了多少份，以及成交价格。</div>';return rows.map(t=>{const side=t.side==='buy'?'buy':t.side==='sell'?'sell':'hold';const label=side==='buy'?'买入':side==='sell'?'卖出':'今日不买';const asset=side==='hold'?'保留现金与持仓':`${escapeHtml(t.asset)} · ${label} ${t.qty} 份`;const amount=side==='hold'?'未发生交易':`成交 ${money(t.gross)} · 手续费 ${money(t.fee)}`;return `<div class="trade-history-item"><b><span class="trade-history-badge ${side}">${label}</span>${asset}</b><div class="trade-history-meta">第 ${t.day} 日 · ${side==='hold'?amount:`成交价 ${money(t.price)} / 份 · ${amount}`}</div></div>`}).join('')}
+function escapeHtml(x){return String(x).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]))}
+function tradePreview(){
+ const assetEl=document.getElementById('tradeAsset'),sideEl=document.getElementById('tradeSide'),qtyEl=document.getElementById('tradeQty'),out=document.getElementById('tradePreview');
+ if(!assetEl||!out)return;
+ const id=assetEl.value,side=sideEl.value,buy=side==='buy',isHold=side==='hold',minQty=buy?10:1;
+ qtyEl.min=String(minQty);
+ let qty=Math.floor(Number(qtyEl.value)||minQty);
+ if(!isHold&&qty<minQty){qty=minQty;qtyEl.value=String(qty);}
+ const p=price(id),gross=+(p*qty).toFixed(2),fee=Math.max(MIN_FEE,+(gross*FEE).toFixed(2)),cash=s.portfolio.cash,held=s.portfolio.holdings[id],holdUsed=s.transactions.some(t=>t.side==='hold');
+ const valid=isHold?!holdUsed:(buy?qty>=10&&gross+fee<=cash:qty>=1&&qty<=held);
+ const qtyLabel=qtyEl.closest('label');if(qtyLabel)qtyLabel.style.display=isHold?'none':'';
+ document.getElementById('tradeAssetNote').textContent=isHold?'本次选择不买入，不产生交易费用。':`当前每份 ${money(p)} · 当前持有 ${held} 份${buy?' · 买入至少 10 份':''}`;
+ if(isHold){out.innerHTML='<b>今日不买决策</b><p>你将保留现有现金和持仓，不进行买入或卖出。本次选择会消耗五日实验中唯一一次“不买”机会。</p><p class="small-note">确认后仍需完成当日判断，才能进入下一交易日。</p>';}
+ else if(buy){out.innerHTML=`<b>第 4 步：交易摘要</b><table><tr><td>每份价格</td><td>${money(p)}</td></tr><tr><td>买入数量</td><td>${qty} 份</td></tr><tr><td>成交金额</td><td>${money(gross)}</td></tr><tr><td>手续费</td><td>${money(fee)}</td></tr><tr><td>本次总支出</td><td>${money(gross+fee)}</td></tr><tr><td>交易前现金</td><td>${money(cash)}</td></tr><tr><td>交易后剩余现金</td><td>${money(cash-gross-fee)}</td></tr></table><p class="small-note">买入数量不得低于 10 份。</p>`;}
+ else{out.innerHTML=`<b>第 4 步：交易摘要</b><table><tr><td>每份价格</td><td>${money(p)}</td></tr><tr><td>卖出数量</td><td>${qty} 份</td></tr><tr><td>成交金额</td><td>${money(gross)}</td></tr><tr><td>手续费</td><td>${money(fee)}</td></tr><tr><td>实际到账金额</td><td>${money(gross-fee)}</td></tr><tr><td>卖出后剩余持仓</td><td>${held-qty} 份</td></tr><tr><td>卖出后剩余现金</td><td>${money(cash+gross-fee)}</td></tr></table>`;}
+ const holdings=document.getElementById('tradeHoldingsList');if(holdings)holdings.innerHTML=tradeHoldingsRows();
+ const submit=document.getElementById('tradeSubmit');submit.disabled=!valid||(!isHold&&s.transactions.filter(t=>t.day===s.current_day&&t.side!=='hold').length>=MAX_TRADES);
+ const noTradeButton=document.getElementById('noTradeButton');if(noTradeButton){const used=s.transactions.some(t=>t.side==='hold'),actedToday=s.transactions.some(t=>t.day===s.current_day);noTradeButton.disabled=used||actedToday||!!s.completed_at;noTradeButton.textContent=used?'五日内的不买不卖机会已使用':actedToday?'今日已交易，不能再选择不买不卖':'今天不买不卖（五日仅一次）';}
+ submit.textContent=submit.disabled?(isHold?'不买机会已使用':buy?'现金不足、数量不足或交易次数已满':'持仓不足或交易次数已满'):isHold?'确认今日不买（唯一一次）':'第 5 步：确认交易';
+}
+function sideChanged(){const side=document.getElementById('tradeSide')?.value,el=document.getElementById('tradeQty');if(!el)return;const min=side==='buy'?10:1;el.min=String(min);if(Number(el.value)<min)el.value=String(min);tradePreview()}
+function changeQty(delta){const el=document.getElementById('tradeQty'),side=document.getElementById('tradeSide')?.value;if(!el)return;const min=side==='buy'?10:1,step=side==='buy'?10:1;el.value=Math.max(min,Math.floor(Number(el.value)||min)+delta*step);tradePreview()}
+function tradeHoldingsRows(){const rows=assets.map(a=>{const qty=s.portfolio.holdings[a.id]||0,p=price(a.id),mv=qty*p;return `<div class="trade-holding-row"><div class="trade-holding-name"><i class="asset-dot" style="background:${a.color}"></i><span><b>${a.id} · ${escapeHtml(a.name)}</b><small>现价 ${money(p)} / 份</small></span></div><div class="trade-holding-qty"><b>${qty}</b><small> 份</small></div><div class="trade-holding-value">${money(mv)}</div></div>`}).join('');const total=assets.reduce((sum,a)=>sum+(s.portfolio.holdings[a.id]||0)*price(a.id),0);return `${rows}<div class="trade-holdings-total"><span>持仓总市值</span><b>${money(total)}</b></div><div class="trade-holdings-cash"><span>可用现金</span><b>${money(s.portfolio.cash)}</b></div>`}
+
+function toggleLine(id){if(chartHidden.has(id))chartHidden.delete(id);else chartHidden.add(id);const btn=document.querySelector(`#chartLegend button[data-asset=\"${id}\"]`);if(btn)btn.classList.toggle('is-muted',chartHidden.has(id));chart();}
+function trade(){if(day!==s.current_day||s.completed_at)return alert("当前为只读状态，无法交易。");if(s.transactions.some(t=>t.day===s.current_day&&t.side==='hold'))return alert("今天已经选择不买，不能再进行买入或卖出。");const id=document.getElementById("tradeAsset").value, side=document.getElementById("tradeSide").value,qty=Number(document.getElementById("tradeQty").value),reason=`${side==='buy'?'买入':'卖出'} ${id}：已在交易摘要中确认价格、数量、手续费与余额`;if(side==='hold'){if(s.transactions.some(t=>t.day===s.current_day&&t.side!=='hold'))return alert('今天已经完成交易，不能再改为不买。');if(s.transactions.some(t=>t.side==='hold'))return alert("五日实验中的不买机会已经使用，今天必须完成买入或卖出。");const t={id:uid(),at:new Date().toISOString(),day:s.current_day,asset:'—',side:'hold',qty:0,price:0,fee:0,gross:0,reason:'使用本实验唯一一次不买机会，保留现金与现有持仓'};s.transactions.push(t);stamp('hold',{transaction_id:t.id,reason:t.reason});s.flow.allocation=true;s.flow.decision=true;save();render();return;}
+ if(!Number.isInteger(qty)||qty<(side==='buy'?10:1))return alert(side==='buy'?"买入至少需要 10 份，请调整数量。":"请输入至少 1 份的整数数量。"); const used=s.transactions.filter(t=>t.day===s.current_day&&t.side!=='hold').length;if(used>=MAX_TRADES)return alert("当天最多 5 笔交易。");const p=price(id),gross=+(p*qty).toFixed(2),fee=Math.max(MIN_FEE,+(gross*FEE).toFixed(2)),cashBefore=s.portfolio.cash,holdingBefore=s.portfolio.holdings[id];
+ if(side==='buy'&&gross+fee>s.portfolio.cash+.0001)return alert("可用现金不足，无法超额买入。");if(side==='sell'&&qty>s.portfolio.holdings[id])return alert("持仓不足，不允许卖空。");if(side==='buy'){s.portfolio.cash=+(s.portfolio.cash-gross-fee).toFixed(2);s.portfolio.holdings[id]+=qty}else{s.portfolio.cash=+(s.portfolio.cash+gross-fee).toFixed(2);s.portfolio.holdings[id]-=qty}
+ const t={id:uid(),at:new Date().toISOString(),day:s.current_day,asset:id,side,qty,price:p,fee,gross,reason,cash_before:cashBefore,cash_after:s.portfolio.cash,holdings_before:holdingBefore,holdings_after:s.portfolio.holdings[id]};s.transactions.push(t);stamp(side,{transaction_id:t.id,asset:id,reason});s.flow.allocation=true;s.flow.decision=true;save();render();}
+function noTrade(){
+ if(day!==s.current_day||s.completed_at)return alert('当前为只读状态，无法操作。');
+ if(s.transactions.some(t=>t.side==='hold'))return alert('五日实验中的唯一一次“不买不卖”机会已经使用。');
+ if(s.transactions.some(t=>t.day===s.current_day))return alert('今天已经完成买入或卖出，不能再选择不买不卖。');
+ const t={id:uid(),at:new Date().toISOString(),day:s.current_day,asset:'—',side:'hold',qty:0,price:0,fee:0,gross:0,reason:'使用本实验唯一一次不买不卖机会，保留现金与现有持仓'};
+ s.transactions.push(t);stamp('hold',{transaction_id:t.id,reason:t.reason});s.flow.allocation=true;s.flow.decision=true;save();render();
+}
+function sourceDetail(e,mode){const safe=escapeHtml;const asset=assets.find(a=>a.id===e.asset)||{name:'模拟市场'};const badge='<p class="modal-simulated">模拟资料 · 仅用于本实验，不对应真实企业、公告或行情。</p>';const meta=`<p class="small-note">资料编号：SIM-${safe(e.id)} · 第 ${e.day} 日 · 涉及：${safe(asset.name)}</p>`;const financial=e.id==='F03'||e.id==='B03'||e.id==='AI02'?`<table class="detail-table"><tr><th>指标</th><th>本期</th><th>模拟解读</th></tr><tr><td>经营现金流</td><td>-56.1%</td><td>回款放缓，经营现金净流入显著下降</td></tr><tr><td>应收账款周转天数</td><td>+18 天</td><td>客户付款周期拉长</td></tr><tr><td>逾期应收占比</td><td>12.4%</td><td>较上期上升 5.1 个百分点</td></tr></table>`:e.id==='F04'?`<table class="detail-table"><tr><th>核查项目</th><th>模拟结果</th></tr><tr><td>主要客户账期</td><td>两家客户出现超过 90 天的逾期</td></tr><tr><td>流动资金安排</td><td>需依赖短期融资维持周转</td></tr><tr><td>风险等级</td><td>由“观察”调整为“偏高”</td></tr></table>`:e.asset==='C'?`<table class="detail-table"><tr><th>研发指标</th><th>模拟数据</th></tr><tr><td>项目阶段</td><td>完成中期测试</td></tr><tr><td>研发投入占比</td><td>16.8%</td></tr><tr><td>已验证订单</td><td>尚未披露充分依据</td></tr></table>`:`<table class="detail-table"><tr><th>项目</th><th>模拟数据</th></tr><tr><td>营业表现</td><td>处于本实验设定的正常波动区间</td></tr><tr><td>风险提示</td><td>单项指标不能单独构成投资结论</td></tr><tr><td>资料状态</td><td>可继续结合新闻与公告核查</td></tr></table>`;
+ if(mode==='financial')return `<h3 id="infoModalTitle">${safe(e.title)}｜财务数据详情</h3>${badge}${meta}${financial}`;
+ if(mode==='raw')return `<h3 id="infoModalTitle">${safe(e.title)}｜原始材料核查</h3>${badge}${meta}<div class="detail-quote"><b>材料摘要</b><p>${safe(e.content)}</p></div><ul class="detail-list"><li>资料类型：${e.category==='financial'?'模拟财务数据表':e.category==='announcement'?'模拟企业公告原文节选':e.category==='ai'?'模拟 AI 分析输入材料':'模拟新闻来源摘要'}</li><li>核查依据：事件编号、日期、资产归属与资料内指标相互对应。</li><li>限制说明：材料为教学情境编写，不代表真实公司披露。</li></ul>${e.category==='financial'||e.id==='F03'||e.id==='F04'?financial:''}`;
+ if(mode==='ai')return `<h3 id="infoModalTitle">固定模拟 AI 分析报告</h3>${badge}<div class="detail-quote"><b>报告说明</b><p>此报告对所有参与者固定一致，目的是训练核查与独立判断，不构成建议。</p></div>${ai.map(x=>`<section class="detail-section"><b>${safe(x[0])}</b><p>${safe(x[1])}</p><p>${safe(x[2])}</p></section>`).join('')}`;
+ const kind=e.category==='announcement'?'模拟公告':e.category==='financial'?'模拟财务快讯':e.category==='ai'?'模拟 AI 信息':'模拟新闻';const g=eventGuidance(e);return `<h3 id="infoModalTitle">${safe(e.title)}｜${kind}详情</h3>${badge}${meta}<div class="detail-quote"><b>完整内容</b><p>${safe(e.content)}</p></div><section class="detail-section"><b>它和哪项资产有关？</b><p>${safe(g.asset.id+' · '+g.asset.name)}</p><b>可能有什么影响？</b><p>${safe(g.impact)}</p><b>你可以怎样用于买入判断？</b><p>${safe(g.action)}</p></section><p>本条信息在第 ${e.day} 日出现。请结合价格、其他信息和自己的风险承受能力判断，不要仅凭单条消息交易。</p>`}
+function openInfo(id,category,mode='view'){const e=s.events.flat().find(item=>item.id===id);if(!e)return;const detailMode=mode==='view'?(category==='financial'?'financial':category==='ai'?'ai':'view'):mode;const modal=document.getElementById('infoModal'),body=document.getElementById('infoModalBody');body.innerHTML=sourceDetail(e,detailMode);modal.classList.remove('hidden');document.body.classList.add('modal-open')}
+function closeInfo(ev){if(ev&&ev.target!==document.getElementById('infoModal'))return;const modal=document.getElementById('infoModal');if(modal){modal.classList.add('hidden');document.body.classList.remove('modal-open')}}
+function viewed(id,category,mode='view'){if(!s.activity.some(x=>x.action==='view_'+category&&x.info_id===id)){stamp('view_'+category,{info_id:id});save()}openInfo(id,category,mode);render()}
+function aiAction(action){if(!s.activity.some(x=>x.action===action&&x.day===4)){stamp(action,{info_id:'CORE_D4'});save()}if(action==='ai_view')openInfo('CORE_D4','ai','ai');if(action==='ai_verify')openInfo('CORE_D4','ai','raw');render()}
+function setFlow(k,v){s.flow[k]=v;if(k==='read'&&v)stamp('daily_read');if(k==='checked'&&v)stamp('daily_check');save();render()}
+function judgment(){const box=document.getElementById("judgmentChoice"),text=box&&box.value;if(!text)return alert("请选择你当前的初步判断。");const existing=s.judgments.find(x=>x.day===s.current_day);if(existing)existing.text=text;else{s.judgments.push({day:s.current_day,type:s.current_day===1?'initial':'update',text,at:new Date().toISOString()});stamp(s.current_day===1?'initial_judgment':'judgment_update',{text})}s.flow.decision=true;save();render()}
+function snapshot(d){return{day:d,at:new Date().toISOString(),cash:s.portfolio.cash,holdings:{...s.portfolio.holdings},holdings_value:holdingsValue(d),total:value(d)}}
+
+function dailySummaryStyles(){
+ if(document.getElementById('dailySummaryStyles'))return;
+ const st=document.createElement('style');st.id='dailySummaryStyles';
+ st.textContent=`
+ .daily-summary-overlay{position:fixed;inset:0;z-index:10020;background:rgba(13,28,49,.58);display:none;align-items:flex-start;justify-content:center;padding:18px 12px;overflow:auto}
+ .daily-summary-overlay.show{display:flex}
+ .daily-summary-panel{width:min(900px,100%);margin:auto;background:#fff;border-radius:20px;padding:24px;box-shadow:0 20px 70px rgba(0,0,0,.25)}
+ .daily-summary-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:15px}
+ .daily-summary-head h2{margin:0 0 5px;color:#17365d;font-size:23px}
+ .daily-summary-head p{margin:0;color:#71839b;font-size:12px;line-height:1.6}
+ .daily-summary-total{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#f4f8fd;border-radius:12px;padding:14px 16px;margin:14px 0}
+ .daily-summary-total b{font-size:22px}
+ .daily-summary-assets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+ .daily-summary-asset{border:1px solid #e2eaf3;border-radius:13px;padding:14px;min-width:0}
+ .daily-summary-asset h3{margin:0 0 8px;color:#17365d;font-size:15px}
+ .daily-summary-asset .daily-pnl{font-size:21px;font-weight:800;margin:4px 0 9px}
+ .daily-pnl.up{color:#15966e}.daily-pnl.down{color:#d94c55}.daily-pnl.flat{color:#64748b}
+ .daily-summary-asset p{font-size:12px;line-height:1.7;color:#52657d;margin:6px 0}
+ .daily-summary-logic{background:#f7f9fc;border-radius:9px;padding:9px 10px;margin-top:9px!important}
+ .daily-evidence{font-weight:850;background:#fff6d8;padding:2px 5px;border-radius:5px}
+ .daily-evidence.up{color:#11845f;background:#e9f8f1}.daily-evidence.down{color:#cf3f49;background:#fff0f0}.daily-evidence.flat{color:#64748b;background:#f0f3f7}
+ .daily-summary-logic{background:#f5f8fc;border:1px solid #e2eaf3;border-radius:10px;padding:11px 12px;margin-top:10px}
+ .daily-summary-logic>b{color:#17365d}.daily-summary-logic strong{color:#17365d;font-weight:850}.daily-summary-logic p{margin:7px 0 0;font-size:12px;line-height:1.75;color:#52657d}
+ .daily-summary-note{font-size:11px;line-height:1.7;color:#71839b;margin:13px 0}
+ .daily-summary-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:15px;flex-wrap:wrap}
+ .daily-summary-actions button{border:0;border-radius:10px;padding:11px 17px;font-weight:700;cursor:pointer}
+ .daily-summary-actions .primary{background:#1d5fae;color:white}.daily-summary-actions .secondary{background:#edf3fa;color:#244466}
+ @media(max-width:620px){.daily-summary-panel{padding:18px 14px}.daily-summary-assets{grid-template-columns:1fr}.daily-summary-total{align-items:flex-start;flex-direction:column}}
+ `;
+ document.head.appendChild(st);
+}
+function dailySummaryMarkup(d,openingHoldings){
+ const today=s.prices[d-1],yesterday=s.prices[Math.max(0,d-2)];
+ const priorEvents=d>1?(s.events[d-2]||[]):[];
+ const trades=s.transactions.filter(t=>t.day===d);
+ const feeFor=id=>trades.filter(t=>t.asset===id).reduce((n,t)=>n+(Number(t.fee)||0),0);
+ let allPnl=0;
+ const cards=assets.map((a,i)=>{
+  const qty=Number(openingHoldings[a.id]||0);
+  const delta=+(today[i]-yesterday[i]).toFixed(2);
+  const pricePnl=+(qty*delta).toFixed(2);
+  const fee=feeFor(a.id);
+  const net=+(pricePnl-fee).toFixed(2);
+  allPnl+=net;
+  const pct=yesterday[i]?delta/yesterday[i]*100:0;
+  const related=priorEvents.filter(e=>e.asset===a.id);
+  let logic='';
+  let evidence='';
+  if(d===1){
+   logic='今天是实验基准日，没有前一交易日的信息可供对照；本日按基准价建立观察起点。';
+   evidence='无前一交易日信息';
+  }else if(related.length){
+   const direction=related.reduce((sum,e)=>sum+sentimentFor(e),0);
+   const titles=related.map(e=>`${e.title}：${e.content}`).join('；');
+   evidence=titles;
+   let comparison='昨日信息提供了观察线索，但不能单凭消息推断价格方向。';
+   if(direction>0&&delta>0)comparison='昨日信息整体偏正面，今天价格上涨，二者方向一致；可能的传导路径是政策/经营预期改善提升市场对相关资产的估值预期。但模拟行情还包含随机波动，不能认定消息是唯一原因。';
+   else if(direction<0&&delta<0)comparison='昨日信息整体偏负面，今天价格下跌，二者方向一致；可能的传导路径是风险预期上升压低投资者愿意支付的价格。模拟行情还包含其他波动因素。';
+   else if(direction>0&&delta<0)comparison='昨日信息整体偏正面，但今天价格反而下跌，说明利好没有直接转化为上涨；可能存在利好提前反映、市场整体回调或其他因素抵消。';
+   else if(direction<0&&delta>0)comparison='昨日信息整体偏负面，但今天价格反而上涨，说明市场没有简单按利空方向反应；可能是风险已提前计价、其他利好抵消，或市场出现反弹。';
+   else if(direction===0)comparison='昨日相关信息本身偏中性或信号相互矛盾，无法形成明确涨跌判断；因此不把今天的价格变化归因于某条消息。';
+   logic=comparison;
+  }else{
+   evidence='昨日没有明确指向该资产的消息';
+   logic='昨日没有明确指向该资产的消息，不能把今天涨跌归因于某条新闻；价格变化更可能反映模拟市场整体波动或其他未直接关联因素。';
+  }
+  const holdingText=qty>0?`昨日收盘持有 ${qty} 份，价格变化带来的持仓损益为 ${pricePnl>=0?'+':''}${money(pricePnl)}。`:'昨日收盘没有持有该资产，因此没有隔夜持仓价格损益。';
+  const feeText=fee>0?`今日该资产交易手续费 ${money(fee)}，扣除后本项净影响为 ${net>=0?'+':''}${money(net)}。`:'今日该资产没有交易手续费。';
+  const cls=net>0?'up':net<0?'down':'flat';
+  const label=net>0?'亏损/盈利'.replace('亏损/',''):net<0?'亏损':'持平';
+  const pnlColor=net>0?'#15966e':net<0?'#d94c55':'#64748b';
+  const priceDirection=delta>0?'上涨':delta<0?'下跌':'不变';
+  const priceClass=delta>0?'up':delta<0?'down':'flat';
+  return `<article class="daily-summary-asset"><h3>${a.id} · ${escapeHtml(a.name)}</h3><div class="daily-pnl ${cls}">${label} ${net>0?'+':''}${money(net)}</div><p><b>价格变化：</b><strong class="daily-evidence ${priceClass}">${money(yesterday[i])} → ${money(today[i])}（${priceDirection} ${delta>0?'+':''}${delta.toFixed(2)} 元/份，${d===1?'基准日':(pct>0?'+':'')+pct.toFixed(2)+'%'}）</strong></p><p>${escapeHtml(holdingText)}<strong class="daily-evidence ${pricePnl>0?'up':pricePnl<0?'down':'flat'}">持仓价格损益：${pricePnl>0?'+':''}${money(pricePnl)}</strong>。<strong>交易手续费：${money(fee)}</strong>；<strong class="daily-evidence" style="color:${pnlColor}">扣费后净影响：${net>0?'+':''}${money(net)}</strong>。</p><div class="daily-summary-logic"><b>昨日依据：</b><strong>${escapeHtml(evidence)}</strong><p><b>盈亏解释：</b>${escapeHtml(logic)}</p></div></article>`;
+ }).join('');
+ const totalFees=trades.reduce((n,t)=>n+(Number(t.fee)||0),0);
+ const title=d===5?'第 5 日总结 · 五日实验完成':`第 ${d} 日总结`;
+ const next=d===5?`<button class="primary" onclick="window.simCloseDailySummary();window.simShowReport()">查看五日复盘报告 →</button>`:`<button class="primary" onclick="window.simCloseDailySummary()">进入第 ${d+1} 日 →</button>`;
+ return `<div class="daily-summary-head"><div><h2>${title}</h2><p>重点查看各资产盈亏金额、价格变化、手续费，以及昨日信息是否能解释今天的市场表现</p></div><b>DAY ${d} / 5</b></div><div class="daily-summary-total"><div><b>四类资产今日净影响</b><p style="margin:4px 0 0;color:#71839b;font-size:11px">按昨日收盘持仓计算，并扣除今日手续费</p></div><b style="color:${allPnl>0?'#15966e':allPnl<0?'#d94c55':'#64748b'}">${allPnl>0?'+':''}${money(allPnl)}</b></div><div class="daily-summary-assets">${cards}</div><p class="daily-summary-note">计算口径：昨日收盘持有份数 ×（今日价格 − 昨日价格）− 今日该资产手续费。当天新买入的份额按当日价格成交，不把买入前的价格变化计入收益。每日消息与价格方向仅作逻辑对照，不代表消息是涨跌的唯一原因。今日总手续费：${money(totalFees)}。</p><div class="daily-summary-actions"><button class="secondary" onclick="window.simCloseDailySummary()">关闭总结</button>${next}</div>`;
+}
+function showDailySummary(d,openingHoldings){
+ dailySummaryStyles();
+ let modal=document.getElementById('dailySummaryModal');
+ if(!modal){modal=document.createElement('div');modal.id='dailySummaryModal';modal.className='daily-summary-overlay';modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.innerHTML='<section class="daily-summary-panel"><div id="dailySummaryBody"></div></section>';document.body.appendChild(modal);}
+ document.getElementById('dailySummaryBody').innerHTML=dailySummaryMarkup(d,openingHoldings);
+ modal.classList.add('show');document.body.style.overflow='hidden';
+}
+function closeDailySummary(){
+ const modal=document.getElementById('dailySummaryModal');if(modal)modal.classList.remove('show');
+ document.body.style.overflow='';
+}
+
+async function saveDailyResearchRows(client,d){
+ const session=s.session_id;
+ if(!session)throw new Error('缺少 session_id，不能保存实验记录');
+ const dayTrades=s.transactions.filter(t=>Number(t.day)===d);
+ const actualTrades=dayTrades.filter(t=>t.side==='buy'||t.side==='sell');
+ const dayActivity=s.activity.filter(x=>Number(x.day)===d);
+ const viewedIds=[...new Set(dayActivity.filter(x=>String(x.action||'').startsWith('view_')&&x.info_id).map(x=>x.info_id))];
+ const dayEvents=s.events.flat().filter(e=>Number(e.day)===d);
+ const viewedEvents=dayEvents.filter(e=>viewedIds.includes(e.id));
+ const latestView=dayActivity.filter(x=>String(x.action||'').startsWith('view_')).sort((a,b)=>new Date(b.at)-new Date(a.at))[0];
+ const judgment=s.judgments.find(x=>Number(x.day)===d);
+ // market_decisions.action is a constrained enum: buy / sell / hold / no_trade.
+ // Asset-level details remain in market_trades; this field stores the day's primary action.
+ const actualDayTrades=dayTrades.filter(t=>t.side==='buy'||t.side==='sell');
+ const decisionActions=actualDayTrades.length?actualDayTrades[actualDayTrades.length-1].side:(dayTrades.some(t=>t.side==='hold')?'hold':'no_trade');
+ const selectedNews=viewIdsSafe(viewedEvents);
+ const tradesRows=actualTrades.map(t=>({
+  session_id:session,day_number:d,asset_code:t.asset,side:t.side,
+  quantity:Number(t.qty)||0,execution_price:Number(t.price)||0,gross_amount:Number(t.gross)||0,
+  fee:Number(t.fee)||0,cash_before:Number(t.cash_before??null),cash_after:Number(t.cash_after??s.portfolio.cash),
+  holdings_before:Number(t.holdings_before??null),holdings_after:Number(t.holdings_after??null),created_at:t.at||new Date().toISOString()
+ }));
+ if(tradesRows.length){
+  const {error}=await client.rpc('save_market_trades',{p_rows:tradesRows});
+  if(error)throw new Error('交易记录写入失败：'+error.message);
+ }
+ if(viewedEvents.length){
+  const newsRows=viewedEvents.map(e=>({session_id:session,day_number:d,news_id:e.id,title:e.title,content:e.content,news_category:e.category||'news',sentiment:sentimentFor(e)>0?'positive':sentimentFor(e)<0?'negative':'neutral',related_asset_codes:e.asset?[e.asset]:[],is_viewed:true,original_data:{kind:e.kind,verifiable:!!e.verifiable,confidence:e.confidence??null,activity:dayActivity.filter(x=>x.info_id===e.id)}}));
+  const {error}=await client.rpc('save_market_research_rows',{p_table:'market_news_exposures',p_rows:newsRows});
+  if(error)throw new Error('新闻接触记录写入失败：'+error.message);
+ }
+ const decisionRow={session_id:session,day_number:d,action:decisionActions,reason_code:judgment?.text||dayTrades.map(t=>t.reason).filter(Boolean).join('；')||'观察市场',selected_news_ids:selectedNews,confidence:null};
+ const {error:decisionError}=await client.rpc('save_market_research_rows',{p_table:'market_decisions',p_rows:[decisionRow]});
+ if(decisionError)throw new Error('每日决策写入失败：'+decisionError.message);
+ const snap=s.daily_snapshots.find(x=>Number(x.day)===d)||snapshot(d);
+ const prior=s.daily_snapshots.find(x=>Number(x.day)===d-1);
+ const prevTotal=prior?.total??s.initial_capital;
+ const dailyPnl=Number((snap.total-prevTotal).toFixed(2));
+ const cumulativePnl=Number((snap.total-s.initial_capital).toFixed(2));
+ const snapshotRow={session_id:session,day_number:d,snapshot_type:'end_of_day',available_cash:snap.cash,holdings:snap.holdings,total_assets:snap.total,daily_pnl:dailyPnl,cumulative_pnl:cumulativePnl,daily_return_pct:prevTotal?Number((dailyPnl/prevTotal*100).toFixed(4)):0};
+ const {error:snapshotError}=await client.rpc('save_market_research_rows',{p_table:'market_daily_snapshots',p_rows:[snapshotRow]});
+ if(snapshotError)throw new Error('每日账户快照写入失败：'+snapshotError.message);
+ const returns={};
+ assets.forEach((a,i)=>{const prev=d===1?100:Number(s.prices[d-2][i]);const curr=Number(s.prices[d-1][i]);returns[a.id]={open:prev,close:curr,change:Number((curr-prev).toFixed(4)),change_pct:prev?Number(((curr-prev)/prev*100).toFixed(4)):0};});
+ const reviewRow={session_id:session,day_number:d,asset_results:returns,previous_news_links:viewedEvents.map(e=>({news_id:e.id,title:e.title,asset_code:e.asset||null})),explanation:`当日判断：${judgment?.text||'未单独填写'}；当日操作：${decisionActions}；已查看信息 ${viewedEvents.length} 条。`,viewed_at:latestView?.at||null};
+ const {error:reviewError}=await client.rpc('save_market_research_rows',{p_table:'market_daily_reviews',p_rows:[reviewRow]});
+ if(reviewError)throw new Error('每日复盘写入失败：'+reviewError.message);
+ if(d===5){
+  const finalAssets=value(5),trades=s.transactions.filter(t=>t.side==='buy'||t.side==='sell');
+  const totals=s.daily_snapshots.map(x=>Number(x.total)||0);let peak=s.initial_capital,maxDd=0;totals.forEach(v=>{peak=Math.max(peak,v);if(peak>0)maxDd=Math.max(maxDd,(peak-v)/peak)});
+  const behavior={judgments:s.judgments,activity_counts:{views:dayActivity.filter(x=>String(x.action||'').startsWith('view_')).length,ai_views:s.activity.filter(x=>x.action==='ai_view').length,ai_adoptions:s.activity.filter(x=>x.action==='ai_adopt').length,ai_verifications:s.activity.filter(x=>x.action==='ai_verify').length},cash_ratio_pct:finalAssets?Number((s.portfolio.cash/finalAssets*100).toFixed(2)):0,holdings:s.portfolio.holdings};
+  const reportRow={session_id:session,final_cash:s.portfolio.cash,final_holdings:s.portfolio.holdings,final_assets:finalAssets,total_pnl:Number((finalAssets-s.initial_capital).toFixed(2)),total_return_pct:Number(((finalAssets/s.initial_capital-1)*100).toFixed(4)),max_drawdown_pct:Number((maxDd*100).toFixed(4)),trade_count:trades.length,behavior_metrics:behavior,completed_at:s.completed_at||new Date().toISOString()};
+  const {error:reportError}=await client.rpc('save_market_research_rows',{p_table:'market_final_reports',p_rows:[reportRow]});
+  if(reportError)throw new Error('最终报告写入失败：'+reportError.message);
+ }
+}
+function viewIdsSafe(events){return events.map(e=>e.id)}
+
+async function advance(){
+ if(day!==s.current_day)return;
+
+ const missing=[];
+ if(!s.flow.read)missing.push('阅读信息');
+ if(!s.flow.checked)missing.push('信息核查');
+ if(!s.flow.decision)missing.push('初始/更新判断');
+ if(!s.flow.allocation)missing.push('配置决策（买入、卖出或使用唯一一次不买机会）');
+ if(missing.length)return alert('请先完成：'+missing.join('、'));
+ 
+ const hasDailyAction=s.transactions.some(t=>t.day===s.current_day);
+ if(!hasDailyAction)return alert('请先在交易中心完成当天的买入、卖出或使用唯一一次不买机会。');
+
+ const finishedDay=s.current_day;
+
+ try{
+  const supabaseClient=window.ZHITOU_SUPABASE;
+  if(!supabaseClient)throw new Error("Supabase 客户端未连接");
+  if(!s.session_id)throw new Error("缺少实验编号");
+
+  const todayPrices=s.prices[finishedDay-1];
+  const previousPrices=finishedDay===1
+   ?[100,100,100,100]
+   :s.prices[finishedDay-2];
+
+  if(!todayPrices||todayPrices.length!==4){
+   throw new Error("当天行情数据格式不正确");
+  }
+
+  const dayEvents=s.events.flat().filter(
+   e=>Number(e.day)===finishedDay
+  );
+
+  const priceRows=assets.map((asset,index)=>{
+   const open=Number(previousPrices[index]);
+   const close=Number(todayPrices[index]);
+
+   return {
+    session_id:s.session_id,
+    day_number:finishedDay,
+    asset_code:asset.id,
+    open_price:open,
+    close_price:close,
+    change_amount:Number((close-open).toFixed(4)),
+    change_percent:open===0?0:Number(((close-open)/open*100).toFixed(4)),
+    market_driver:{
+     events:dayEvents.map(e=>({
+      id:e.id,
+      title:e.title,
+      content:e.content,
+      category:e.category
+     }))
+    }
+   };
+  });
+const {data:authData}=await supabaseClient.auth.getSession();
+
+console.log("[诊断] 当前实验编号：",s.session_id);
+console.log("[诊断] 当前实验分组：",s.experiment_group);
+console.log("[诊断] 当前登录状态：",authData.session?"authenticated":"anon");
+const {error}=await supabaseClient.rpc(
+  "save_market_asset_prices",
+  {p_rows:priceRows}
+);
+
+if(error)throw error;
+
+  await saveDailyResearchRows(supabaseClient,finishedDay);
+
+ }catch(error){
+  console.error("[知投实验室] 每日行情上传失败：",error);
+  alert("当天实验数据上传未全部完成，尚未进入下一天。\n请记录错误信息；不要反复点击完成当日，以免已成功写入的表出现重复记录。");
+  return;
+ }
+
+ const previous=s.daily_snapshots.find(x=>x.day===finishedDay-1);
+ const openingHoldings=previous
+  ?{...previous.holdings}
+  :{A:0,B:0,C:0,D:0};
+
+ s.completed_days.push(finishedDay);
+ s.daily_snapshots=s.daily_snapshots.filter(x=>x.day!==finishedDay);
+ s.daily_snapshots.push(snapshot(finishedDay));
+
+ if(finishedDay===5){
+  s.completed_at=new Date().toISOString();
+  stamp('experiment_completed');
+ }else{
+  s.current_day=finishedDay+1;
+  day=s.current_day;
+  s.flow={read:false,checked:false,decision:false,allocation:false};
+ }
+
+ save();
+ render();
+ window.scrollTo({top:0,behavior:'smooth'});
+ setTimeout(()=>showDailySummary(finishedDay,openingHoldings),180);
+}
+function review(){
+ const el=document.getElementById('reviewCard');
+ if(!s.completed_at){el.innerHTML='<div class="card-heading"><h3>实验复盘</h3><span>第 5 日完成后生成</span></div><p class="small-note">完成五日后，系统将根据真实交易、持仓变化和信息核查行为生成投资行为诊断与改进建议。</p>';return}
+ const snaps=s.daily_snapshots,totals=snaps.map(x=>x.total),maxDd=totals.reduce((m,v,i)=>{const peak=Math.max(...totals.slice(0,i+1));return Math.max(m,(peak-v)/peak)},0);
+ const final=value(5),cash=s.portfolio.cash,holdValue=assets.reduce((n,a)=>n+(s.portfolio.holdings[a.id]||0)*price(a.id,5),0);
+ const views=cat=>s.events.flat().filter(e=>e.category===cat).length,count=cat=>new Set(s.activity.filter(x=>x.action==='view_'+cat).map(x=>x.info_id)).size;
+ const aiViews=s.activity.filter(x=>x.action==='ai_view').length,adopt=s.activity.filter(x=>x.action==='ai_adopt').length,check=s.activity.filter(x=>x.action==='ai_verify').length;
+ const trades=s.transactions.filter(t=>t.side==='buy'||t.side==='sell'),buyCount=trades.filter(t=>t.side==='buy').length,sellCount=trades.filter(t=>t.side==='sell').length;
+ const turnover=trades.reduce((n,t)=>n+t.gross,0),cashRatio=cash/Math.max(final,1)*100;
+ const exposure=assets.map(a=>({asset:a,qty:s.portfolio.holdings[a.id]||0,mv:(s.portfolio.holdings[a.id]||0)*price(a.id,5)}));
+ const largest=Math.max(0,...exposure.map(x=>x.mv/Math.max(final,1)*100)),largestAsset=exposure.reduce((a,b)=>b.mv>a.mv?b:a,exposure[0]);
+ const riskyRatio=exposure.filter(x=>x.asset.id==='B'||x.asset.id==='C').reduce((n,x)=>n+x.mv,0)/Math.max(final,1)*100;
+ const verified=s.activity.filter(x=>['view_raw_material','view_announcement','view_financial'].includes(x.action)).length;
+ const diagnosis=[],advice=[];
+ if(largest>=60){diagnosis.push(`期末仓位较集中：${largestAsset.asset.name}占账户总资产约 ${largest.toFixed(1)}%。`);advice.push('避免把大部分资金押在单一资产上；可先设定单项资产配置上限，再分批调整。')}
+ else if(largest>=35){diagnosis.push(`存在一定集中度：最大单项资产占比约 ${largest.toFixed(1)}%。`);advice.push('关注不同资产之间的相关性，不要只看资产数量，还要看风险来源是否相似。')}
+ else{diagnosis.push('期末持仓没有明显集中于单一资产；仍需结合资产类型和风险来源判断分散是否充分。');advice.push('定期检查配置比例，避免某类资产上涨后在组合中占比被动过高。')}
+ if(cashRatio<10){diagnosis.push(`现金储备偏低，期末现金约占总资产 ${cashRatio.toFixed(1)}%。`);advice.push('为突发支出和市场波动预留现金，避免因满仓而失去调整空间。')}
+ else if(cashRatio>60){diagnosis.push(`现金占比偏高，约为 ${cashRatio.toFixed(1)}%；组合整体较为谨慎。`);advice.push('先明确资金期限和目标，再考虑分阶段配置，不要为了追求收益仓促投入。')}
+ else{diagnosis.push(`期末现金占比约 ${cashRatio.toFixed(1)}%，保留了一定流动性。`);advice.push('根据资金使用期限设定现金储备，不必为了短期收益用尽现金。')}
+ if(trades.length>=12){diagnosis.push(`五日内完成 ${trades.length} 笔买卖，交易频率较高。`);advice.push('减少没有新证据支持的频繁操作；交易前设定触发条件，避免因短期涨跌反复调整。')}
+ else if(trades.length===0){diagnosis.push('五日内没有发生买卖，选择持有或保留现金也是有效决策。');advice.push('练习设定明确观察条件：什么信息出现时才考虑买入或卖出。')}
+ else{diagnosis.push(`五日内完成 ${trades.length} 笔买卖，买入 ${buyCount} 笔、卖出 ${sellCount} 笔。`);advice.push('每次交易前确认买卖理由、价格和费用，交易后检查原先判断是否得到支持。')}
+ if(riskyRatio>=60){diagnosis.push(`成长与科技类资产（B、C）合计约占 ${riskyRatio.toFixed(1)}%，组合对高波动资产较敏感。`);advice.push('理解高成长预期背后的经营与现金流风险，不要仅凭价格上涨或AI预测追买。')}
+ if(verified===0){diagnosis.push('没有记录到原始材料核查行为，信息判断可能较依赖摘要或观点。');advice.push('重要决策前优先查看公告原文、财务指标和资料日期，再参考新闻或AI总结。')}
+ else{diagnosis.push(`记录到 ${verified} 次资料、公告或财务材料查看行为。`);advice.push('继续交叉核对信息来源、发布时间和关键指标，尤其关注现金流、应收账款与利润是否一致。')}
+ if(aiViews>0&&check===0){diagnosis.push('查看过AI分析，但没有记录AI原始材料核查。');advice.push('把AI当作辅助工具，检查证据、时间范围和遗漏风险，不直接照单全收。')}
+ const profile=largest>=60||cashRatio<10||riskyRatio>=60?'偏进取、风险暴露较高':trades.length>=12?'交易活跃型':cashRatio>60?'偏谨慎、现金储备较高':'相对平衡，仍需持续观察';
+ const rows=exposure.map(x=>`<tr><td>${x.asset.id} · ${x.asset.name}</td><td>${x.qty} 份</td><td>${money(price(x.asset.id,5))}</td><td>${money(x.mv)}</td></tr>`).join('');
+ el.innerHTML=`<div class="card-heading"><h3>五日实验复盘与投资行为诊断</h3><span>基于本次真实操作记录</span></div>
+ <div class="review-grid"><div><b>${money(s.initial_capital)}</b><small>初始资金</small></div><div><b>${money(final)}</b><small>期末总资产</small></div><div><b>${((final/s.initial_capital-1)*100).toFixed(2)}%</b><small>收益率</small></div><div><b>${(maxDd*100).toFixed(2)}%</b><small>最大回撤</small></div></div>
+ <div class="review-holdings"><h4>期末持仓明细</h4><table><thead><tr><th>模拟资产</th><th>持有份数</th><th>期末单价</th><th>持仓市值</th></tr></thead><tbody>${rows}</tbody></table><p class="small-note">现金 ${money(cash)} · 持仓市值 ${money(holdValue)} · 总资产 ${money(final)} · 买卖成交额 ${money(turnover)}</p></div>
+ <div class="diagnosis"><h4>你的投资行为画像</h4><span class="diagnosis-tag">${profile}</span><p>这是对本次五日模拟行为的描述，不是人格测验或真实风险承受能力评估，也不代表你永久属于某一种投资类型。</p><ul>${diagnosis.map(x=>`<li>${escapeHtml(x)}</li>`).join('')}</ul><h4>未来投资改进建议</h4><ul>${advice.map(x=>`<li>${escapeHtml(x)}</li>`).join('')}</ul></div>
+ <p class="small-note">信息使用：公告查看率 ${views('announcement')?Math.round(count('announcement')/views('announcement')*100):0}%；AI 查看 ${aiViews} 次；AI 采纳 ${adopt} 次；AI 核查 ${check} 次。交易 ${trades.length} 笔。</p>
+ <div class="notice">以上诊断仅依据本次模拟中的交易、期末持仓和信息查看记录生成，不构成真实投资建议。真实投资还应结合个人资金期限、收入负担、风险承受能力和适当性评估。</div>`;
+}
+function chart(){const c=document.getElementById('priceChart');if(!c)return;const r=c.getBoundingClientRect(),ratio=devicePixelRatio||1;if(!r.width)return;c.width=r.width*ratio;c.height=r.height*ratio;const x=c.getContext('2d');x.scale(ratio,ratio);const w=r.width,h=r.height,p=24,visible=s.prices.slice(0,Math.max(1,day)),all=visible.flat(),min=Math.min(...all)-1,max=Math.max(...all)+1;if(max-min<0.01)max=min+1;x.clearRect(0,0,w,h);for(let k=0;k<4;k++){const y=p+k*(h-p*2)/3;x.strokeStyle='#e9edf3';x.beginPath();x.moveTo(p,y);x.lineTo(w-p,y);x.stroke()}assets.forEach((a,j)=>{if(chartHidden.has(a.id))return;x.strokeStyle=a.color;x.lineWidth=2;x.beginPath();visible.forEach((row,i)=>{const X=p+i*(w-p*2)/4,Y=p+(max-row[j])/(max-min)*(h-p*2);i?x.lineTo(X,Y):x.moveTo(X,Y)});x.stroke();visible.forEach((row,i)=>{const X=p+i*(w-p*2)/4,Y=p+(max-row[j])/(max-min)*(h-p*2);x.fillStyle=a.color;x.beginPath();x.arc(X,Y,3.5,0,Math.PI*2);x.fill()})});}
+function render(){inject();const prices=s.prices[day-1],prev=s.prices[Math.max(0,day-2)],editable=day===s.current_day&&!s.completed_at,shown=displayPortfolio(day),shownHoldings=assets.reduce((sum,a)=>sum+shown.holdings[a.id]*price(a.id,day),0),shownTotal=shown.cash+shownHoldings;document.getElementById('dayPill').textContent=`● 第 ${day} / 5 个交易日${editable?'':' · 历史快照'}`;document.getElementById('marketMeta').textContent=`市场 ${s.market_id} · 随机种子 ${s.market_seed} · 参与者 ${s.participant_id.slice(0,8)}`;document.getElementById('totalValue').textContent=money(shownTotal);document.getElementById('cashValue').textContent=money(shown.cash);document.getElementById('holdValue').textContent=money(shownHoldings);document.getElementById('profitValue').textContent=money(shownTotal-(s.initial_capital||100000));document.querySelector('.market-title span').textContent=`模拟价格 · 第 ${day} 日`;const chartNote=document.getElementById('chartProgressNote');if(chartNote)chartNote.textContent=`已揭示 ${day}/5 个交易日行情`; 
+ document.getElementById('assetGrid').innerHTML=assets.map((a,i)=>{const change=day===1?0:(prices[i]/prev[i]-1)*100;return `<div class="asset"><div class="asset-top"><span class="asset-code">ASSET ${a.id} · 持有 ${shown.holdings[a.id]} 份</span><span class="asset-dot" style="background:${a.color}"></span></div><div class="asset-name">${a.name}</div><div class="asset-price">${money(prices[i])}</div><div class="asset-change">${day===1?'基准日':(change>=0?'▲ ':'▼ ')+Math.abs(change).toFixed(2)+'%'} · 元/份</div></div>`}).join('');
+ const account=document.getElementById('accountDetail');
+ if(account)account.innerHTML=`<div class="account-stat"><span>可用现金</span><b>${money(shown.cash)}</b></div><div class="account-stat"><span>持仓总市值</span><b>${money(shownHoldings)}</b></div><div class="account-stat"><span>账户总资产</span><b>${money(shownTotal)}</b></div><div class="account-stat"><span>累计盈亏</span><b>${money(shownTotal-(s.initial_capital||100000))}</b></div><div class="account-stat"><span>资产份数</span><b>${assets.reduce((n,a)=>n+(shown.holdings[a.id]||0),0)} 份</b></div><div class="account-stat"><span>当前交易日</span><b>Day ${day} / 5</b></div>`;
+ const events=s.events[day-1];document.getElementById('eventList').innerHTML=events.map(e=>{const g=eventGuidance(e),direction=g.direction;const tone=direction>0?'impact-positive':direction<0?'impact-negative':'impact-neutral';const sentiment=direction>0?'利好':direction<0?'利空':'中性信息';const actionLabel=e.category==='announcement'?'查看公告原文':e.category==='financial'?'查看财务数据':e.category==='ai'?'查看AI分析依据':'了解这条消息';return `<div class="event-card"><b>${escapeHtml(e.title)}</b> <small>${e.kind==='core'?'核心':'随机'} · ${eventTypeLabel(e)}</small><p>${escapeHtml(e.content)}</p><div class="event-relevance ${tone}"><div><b><span class="impact-tag">${sentiment}</span> 关联资产：${g.asset.id} · ${escapeHtml(g.asset.name)}</b><span>${escapeHtml(g.impact)}</span></div><p><b>对购买决策的帮助：</b>${escapeHtml(g.action)}</p></div><div class="toolbar"><button class="secondary" onclick="window.simViewed('${e.id}','${e.category}','view')">${actionLabel}</button>${e.verifiable&&e.category==='announcement'?`<button class="secondary" onclick="window.simViewed('${e.id}','raw_material','raw')">核对公告依据</button>`:''}</div></div>`}).join('')+(day===4?`<div class="event-card ai-report"><b>固定模拟AI分析报告</b>${ai.map((x,i)=>`<div class="ai-row"><b>${x[0]}</b><p>${x[1]} ${x[2]}</p></div>`).join('')}<div class="toolbar"><button class="secondary" onclick="window.simAi('ai_view')">查看 AI 报告</button><button class="secondary" onclick="window.simAi('ai_adopt')">记录采纳 AI</button><button class="secondary" onclick="window.simAi('ai_verify')">核查 AI 原始材料</button></div></div>`:'');
+ const old=s.judgments.find(x=>x.day===s.current_day);const judgmentOptions=['看好','谨慎观察','偏向看跌','不同资产信号分化','暂不交易，等待更多信息'];const savedChoice=old?old.text:'';document.getElementById('dailyFlow').innerHTML=!editable?`Day ${day} 已完成，仅展示当日只读信息。`: `<div class="daily-sequence"><div class="sequence-step"><b>1. 阅读市场信息</b><span>查看今日新闻、公告和财务材料。</span><label class="flow-check"><input type="checkbox" ${s.flow.read?'checked':''} onchange="window.simFlow('read',this.checked)"> 我已阅读当天信息</label></div><div class="sequence-step"><b>2. 核查信息依据</b><span>打开原始材料，核对来源、日期和关键数据。</span><label class="flow-check"><input type="checkbox" ${s.flow.checked?'checked':''} onchange="window.simFlow('checked',this.checked)"> 我已完成信息核查</label></div><div class="sequence-step"><b>3. 查看账户与持仓</b><span>先查看上方「我的账户」，并在交易中心右侧查看「当前总持仓」，确认现金与各资产份数。</span></div><div class="sequence-step"><b>4. 进行交易</b><span>在上方交易中心选择买入或卖出并完成交易；五日内只有一次可以选择“不买”，用完后其余交易日必须交易。</span></div><div class="sequence-step"><b>5. 确认当日判断</b><div class="judgment-choice-wrap"><label for="judgmentChoice">今日判断</label><select id="judgmentChoice">${judgmentOptions.map(x=>`<option value="${x}" ${savedChoice===x?'selected':''}>${x}</option>`).join('')}${savedChoice&&!judgmentOptions.includes(savedChoice)?`<option value="${escapeHtml(savedChoice)}" selected>${escapeHtml(savedChoice)}</option>`:''}</select><button class="action-btn" onclick="window.simJudgment()">保存判断</button></div></div><button class="action-btn" onclick="window.simAdvance()">${s.current_day===5?'完成五日实验':'完成当日并进入下一交易日 →'}</button></div>`;
+ document.getElementById('tradeCard').classList.toggle('hidden',!editable);document.getElementById('tradeLimit').textContent=`${s.transactions.filter(t=>t.day===s.current_day&&t.side!=='hold').length} / ${MAX_TRADES} 笔`;document.getElementById('tradeLog').innerHTML=logRows();const historyList=document.getElementById('tradeHistoryList');if(historyList)historyList.innerHTML=tradeHistoryRows();document.getElementById('progressFill').style.width=`${s.completed_days.length*20}%`;document.getElementById('progressText').textContent=`${s.completed_days.length*20}%`;document.getElementById('progressCaption').textContent=s.completed_at?'实验已完成':`当前交易日：第 ${s.current_day} 日`;if(s.completed_at){document.getElementById('dailyFlow').innerHTML=`<b>五日交易已结束。</b><p class="small-note">你的交易与信息核查记录已保存。</p><button class="action-btn" onclick="window.simShowReport()">打开独立投资复盘报告 →</button>`;}
+ document.getElementById('historyBar').innerHTML=[1,2,3,4,5].map(n=>`<button class="secondary" onclick="window.simViewDay(${n})" ${n>s.current_day?'disabled':''}>Day ${n}${s.completed_days.includes(n)?' ✓':''}</button>`).join('');document.getElementById('historyList').innerHTML=[1,2,3,4,5].map(n=>`<div class="task history-row" onclick="window.simViewDay(${n})"><div class="task-icon">${s.completed_days.includes(n)?'✓':n}</div><div>Day ${n} ${s.completed_days.includes(n)?'已完成':n===s.current_day?'进行中':'未开放'}</div></div>`).join('');review();tradePreview();chart();}
+ function hold(){if(!s.flow.allocation){s.flow.allocation=true;stamp('hold_cash_intent');save();render()}else alert('本日的配置决策已记录，请确认判断和信息核查后推进当天。')}
+ window.simTrade=trade;window.simNoTrade=noTrade;window.simTradePreview=tradePreview;window.simTradeSideChanged=sideChanged;window.simQty=changeQty;window.simToggleLine=toggleLine;window.simViewed=viewed;window.simAi=aiAction;window.simCloseInfo=closeInfo;window.simFlow=setFlow;window.simJudgment=judgment;window.simHold=hold;window.simAdvance=advance;window.simCloseDailySummary=closeDailySummary;window.simViewDay=n=>{if(n<=s.current_day){day=n;render()}};
+ window.showMarket=()=>{document.getElementById('homePage').classList.remove('active');document.getElementById('reportPage')?.classList.remove('active');document.getElementById('marketPage').classList.add('active');document.getElementById('bottomNav').style.display='flex';day=s.current_day;render();scrollTo(0,0)};window.simShowMarket=window.showMarket;if(window.__zhitouPendingShowMarket){window.__zhitouPendingShowMarket=false;window.simShowMarket();}window.simShowReport=()=>{if(!s.completed_at)return;document.getElementById('homePage').classList.remove('active');document.getElementById('marketPage').classList.remove('active');document.getElementById('reportPage').classList.add('active');document.getElementById('bottomNav').style.display='none';review();scrollTo(0,0)};window.simBackToMarket=()=>window.showMarket();window.simShowHome=()=>{document.getElementById('reportPage').classList.remove('active');document.getElementById('marketPage').classList.remove('active');document.getElementById('homePage').classList.add('active');document.getElementById('bottomNav').style.display='none';scrollTo(0,0)};
+ window.startGame=window.showMarket;window.showHome=()=>{document.getElementById('marketPage').classList.remove('active');document.getElementById('homePage').classList.add('active');document.getElementById('bottomNav').style.display='none';scrollTo(0,0)};
+ window.restartGame=()=>{if(confirm('重新开始会清除本次实验进度，并生成新 seed 与新市场。确定继续吗？')){s=fresh();day=1;save();window.showMarket()}};
+ const css=document.createElement('style');css.textContent=`.chart-wrap{height:235px;padding:0;margin:0 0 8px;overflow:hidden}.chart-date-labels{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;padding:7px 24px 0;text-align:center;color:#657187;font-size:11px;font-weight:700;border-top:1px solid #edf0f5}.chart-legend{margin:12px 0 0;padding:10px 0 0;border-top:1px solid #edf0f5;display:flex;flex-wrap:wrap;gap:9px;clear:both}.daily-sequence{display:grid;gap:12px;text-align:left}.sequence-step{border:1px solid var(--line);border-radius:11px;padding:11px;background:#fbfcff}.sequence-step>b,.sequence-step>span{display:block}.sequence-step>b{font-size:12px;color:var(--navy)}.sequence-step>span{font-size:11px;line-height:1.6;color:var(--muted);margin-top:4px}.chart-wrap canvas{display:block}.chart-legend{margin-top:18px;padding-bottom:8px}.holding-table td,.holding-table th{white-space:nowrap}.review-holdings{overflow-x:auto}.review-holdings table{min-width:470px}@media(max-width:520px){.chart-wrap{height:220px;padding:0}.chart-date-labels{padding-left:20px;padding-right:20px;font-size:10px}.chart-legend button{font-size:10px;padding:7px 9px}.account-stat b{font-size:13px}}.judgment-choice-wrap{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin:12px 0}.judgment-choice-wrap label{font-size:12px;font-weight:800;color:var(--navy)}.judgment-choice-wrap select{min-width:190px;max-width:100%;border:1px solid var(--line);border-radius:9px;padding:10px;font:inherit;font-size:12px;background:#fff;color:var(--text)}.chart-legend{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 8px;padding-top:4px;position:relative;clear:both}.chart-legend button{white-space:normal}.chart-legend button{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:#fff;color:var(--text);border-radius:20px;padding:7px 11px;font-size:11px;cursor:pointer}.chart-legend button i{display:inline-block;width:9px;height:9px;border-radius:50%}.chart-legend button.is-muted{opacity:.4;text-decoration:line-through}.qty-control{display:flex;align-items:center;gap:6px}.qty-control button{width:34px;height:34px;border:1px solid var(--line);border-radius:8px;background:#f4f8fd;color:var(--navy);font-weight:800}.qty-control input{width:90px;min-width:0;border:1px solid var(--line);border-radius:8px;padding:8px;text-align:center}.trade-form{display:grid;grid-template-columns:1.25fr .8fr .8fr 1.5fr auto;gap:8px}.trade-form select,.trade-form input{border:1px solid var(--line);border-radius:9px;padding:9px;font:inherit;font-size:12px;color:var(--text);min-width:0}.account-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.account-stat{background:#f8faff;border-radius:10px;padding:10px}.account-stat span,.account-stat b{display:block}.account-stat span{font-size:11px;color:var(--muted)}.account-stat b{font-size:15px;color:var(--navy);margin-top:5px}.holding-table-wrap,.review-holdings{overflow-x:auto}.holding-table,.review-holdings table{width:100%;border-collapse:collapse;font-size:12px;min-width:470px}.holding-table th,.holding-table td,.review-holdings td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}.holding-table th:first-child,.holding-table td:first-child,.review-holdings td:first-child{text-align:left}.holding-table th{color:var(--muted);background:#f8faff}.holding-table td:last-child{font-weight:700}.diagnosis{margin-top:16px;border:1px solid #dce8f5;background:#f8fbff;border-radius:14px;padding:16px}.diagnosis h4{margin:0 0 9px;color:var(--navy);font-size:15px}.diagnosis p,.diagnosis li{font-size:12px;line-height:1.8;color:#526176}.diagnosis ul{padding-left:19px;margin:7px 0}.diagnosis-tag{display:inline-block;padding:5px 9px;border-radius:18px;background:#fff0dc;color:#9b6424;font-size:11px;font-weight:800;margin-bottom:8px}.review-holdings{margin-top:12px}.review-holdings h4{font-size:13px;color:var(--navy)}
+.review-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.review-grid div{background:#f8faff;padding:10px;border-radius:10px}.review-grid b,.review-grid small{display:block}.review-grid b{font-size:15px;color:var(--navy)}.review-grid small{margin-top:5px;font-size:10px;color:var(--muted)}.ai-row{border-top:1px solid var(--line);padding-top:8px;margin-top:8px}.ai-row p{font-size:12px;line-height:1.7;margin:4px 0}.toolbar button:disabled{opacity:.45;cursor:not-allowed}.modal-open{overflow:hidden}.info-modal{position:fixed;inset:0;z-index:100;background:rgba(16,37,64,.52);display:grid;place-items:center;padding:20px}.info-modal-panel{position:relative;width:min(680px,100%);max-height:min(78vh,720px);overflow:auto;background:#fff;border-radius:18px;padding:28px 25px;box-shadow:0 18px 50px rgba(20,41,67,.28);line-height:1.75}.info-modal-panel h3{margin:0 35px 12px 0;color:var(--navy);font-size:18px}.info-modal-close{position:absolute;right:13px;top:11px;width:32px;height:32px;border:0;border-radius:50%;background:#edf3fb;color:var(--navy);font-size:24px;line-height:1;cursor:pointer}.modal-simulated{background:var(--orange-light);color:#9c6728;border-radius:9px;padding:8px 10px;font-size:12px}.detail-quote{background:#f8faff;border-left:3px solid var(--blue);padding:10px 13px;margin:13px 0;border-radius:0 9px 9px 0}.detail-quote p,.detail-section p{margin:5px 0;font-size:13px}.detail-list{padding-left:20px;font-size:13px}.detail-table{width:100%;border-collapse:collapse;font-size:12px;margin-top:12px}.detail-table th,.detail-table td{border:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}.detail-table th{background:#f4f8fd;color:var(--navy)}.detail-section{border-top:1px solid var(--line);padding:10px 0}@media(max-width:800px){.chart-wrap{height:245px;padding-bottom:16px}.chart-legend{gap:7px;margin-top:16px}.account-grid{grid-template-columns:1fr 1fr}.trade-form{grid-template-columns:1fr 1fr}.trade-form input#tradeReason{grid-column:1/-1}.review-grid{grid-template-columns:1fr 1fr}.info-modal{padding:12px;align-items:end}.info-modal-panel{max-height:86vh;border-radius:16px 16px 10px 10px;padding:24px 18px}.info-modal-close{width:38px;height:38px;font-size:27px}}`;document.head.appendChild(css);const polish=document.createElement('style');polish.textContent=`#reportPage{max-width:100%;}.chart-date-labels span{display:block}.daily-sequence .action-btn{margin-top:5px}.daily-sequence .judgment-choice-wrap{margin:8px 0 0}.daily-sequence .flow-check{margin:8px 0 0}.term-inline{display:inline;border:0;padding:0;background:transparent;color:#176fbd;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;font:inherit;font-weight:800;cursor:pointer}.term-pop{position:fixed;z-index:300;left:50%;top:50%;transform:translate(-50%,-50%);width:min(420px,calc(100vw - 30px));background:#fff;border:1px solid #dbe6f2;border-radius:15px;padding:18px;box-shadow:0 16px 50px #17365d35}.term-pop h4{margin:0 28px 8px 0;color:var(--navy)}.term-pop p{font-size:13px;line-height:1.75;color:#526176;margin:6px 0}.term-pop button.close-term{position:absolute;right:10px;top:8px;border:0;background:#edf3fb;border-radius:50%;width:28px;height:28px;font-size:19px;color:var(--navy)}@media(max-width:800px){.chart-wrap{height:220px;padding:0}.chart-date-labels{padding-left:20px;padding-right:20px}.chart-legend{margin-top:10px;padding-top:10px}}`;document.head.appendChild(polish);
+ document.addEventListener('DOMContentLoaded',()=>{if(s.current_day>1||s.completed_days.length)window.showMarket();else {render();requestAnimationFrame(()=>chart())}});
+ window.addEventListener('resize',()=>document.getElementById('marketPage').classList.contains('active')&&chart());
+})();
+</script><script>
+/* Education layer: intentionally separate from experiment state and activity records. */
+(async()=>{
+"use strict";
+const GUIDE_KEY="zhitou_market_tutorial_v1";
+const terms=[
+['当前价格','一份资产此刻的模拟成交参考价。','它决定你买入或卖出需要多少现金。','例如价格 100 元，买 10 份的成交金额是 1000 元。'],['涨跌幅','价格相比前一天上涨或下跌的百分比。','它帮助你发现变化，但不能单独说明原因。','上涨 2% 不等于一定值得买。'],['市场波动','价格在一段时间内上下变化的程度。','波动越大，短期结果越不确定。','价格一天从 10 元到 9.5 元再到 10.3 元，波动较大。'],['市场反转','原本上涨或下跌的趋势转向相反方向。','提醒你不能只根据前几天的表现追涨或杀跌。','成长资产先涨后回调就是一次反转。'],['随机事件','每次实验根据你的 seed 生成的模拟消息。','它增加情境差异，但不会取消五日核心剧情。','同一 seed 会得到同样的随机事件。'],
+['持仓','你当前已经持有的某种资产份数。','卖出不能超过持仓，否则会形成不允许的卖空。','持有 A 100 份，就是 A 的持仓为 100。'],['持仓市值','按当前价格计算，你持有资产值多少钱。','它和现金相加才是账户总资产。','100 份 × 10 元 = 1000 元市值。'],['可用现金','账户中尚未买入资产、可马上用于交易的钱。','现金不足时不能继续买入；保留现金也是一种决策。','1 万元初始资金全部都是可用现金。'],['资产配置','把资金分配在不同资产和现金中的方式。','分配会影响收益来源，也影响风险是否过于集中。','60% 基金、20% 固收、20% 现金是一种配置。'],['成交金额','一笔交易中资产本身的总价，不含手续费。','用它计算你实际需要支付或收到的金额。','10 元 × 100 份 = 1000 元。'],['手续费','每笔买卖支付的交易成本。','频繁交易会累积成本，即使价格没变也可能亏损。','本游戏为成交额 0.1%，每笔至少 1 元。'],['收益率','总资产相对初始资金的变化百分比。','它是结果之一，但不是评价投资能力的唯一依据。','10 万变 10.2 万，收益率约为 2%。'],['最大回撤','资产从某个阶段最高点跌到之后最低点的最大跌幅。','它反映你在过程中可能承受过多大的下跌。','从 10 万跌到 9 万，最大回撤为 10%。'],['风险分散','不要把资金全押在一个资产或同一种风险上。','分散可以降低单一消息造成的冲击，但不能消除所有风险。','同时持有宽基、科技和现金比只持有一只企业更分散。'],['固定收益','收益形式相对明确、价格通常较平稳的一类资产。','它也有利率和信用风险，并非无风险。','本游戏的 D 相对稳定，但仍会波动。'],
+['营业收入','企业通过销售产品或服务获得的总收入。','帮助你了解业务规模是否在增长。','收入增长不一定代表真正赚到现金。'],['净利润','收入减去成本、费用和税等之后剩下的利润。','可用来观察企业整体盈利结果。','有净利润也要继续看现金是否真正回流。'],['毛利率','每 100 元营业收入扣除直接成本后留下的比例。','它反映产品或服务的基础盈利空间。','毛利率 30% 表示 100 元收入先剩约 30 元毛利。'],['经营活动现金流净额','日常经营实际收到的钱减去实际付出的钱后剩多少。','帮助判断企业是否有现金支持日常运营。','收入增加但回款慢，现金流仍可能下降。'],['应收账款','企业已经卖出商品但尚未收到的钱。','过多或增长过快，可能带来回款压力。','客户承诺下月付款，这笔钱就是应收账款。'],['应收账款周转天数','企业卖出商品后平均等多少天才收到客户的钱。','天数拉长，可能意味着资金回笼变慢。','从 45 天变为 63 天，就是增加 18 天。'],['存货','企业已生产或采购、但还没有卖出去的商品或材料。','积压可能占用现金，也可能提示需求变化。','库存持续增加而销售没有增长，需要继续核查。'],['库存周转','存货从进入仓库到卖出去的速度。','周转变慢可能表示商品卖得不如预期。','同样的库存卖得更久，周转就变慢。'],['资产负债率','企业资产中有多少比例由负债形成。','比例较高时，需要更关注还款和利息压力。','资产 100 万、负债 60 万，约为 60%。'],
+['企业公告','企业对经营、风险或重要事项发布的正式模拟说明。','比传闻更值得核查，但仍要理解其具体内容。','风险公告会说明公司已知的重要不确定性。'],['原始材料','新闻或 AI 结论所依据的公告、报表或资料摘要。','打开它能核对说法是否被夸大、遗漏或过期。','新闻说“订单增长”，可查看公告是否真的写了。'],['财务数据','反映企业经营和财务状况的模拟指标。','用数据验证故事，而不是只听结论。','收入、利润、现金流可能给出不同信号。'],['信息可信度','一条信息是否可靠、是否有充分依据的程度。','可信度低的信息不应直接用来交易。','未经证实传闻的可信度通常较低。'],['未经证实的传闻','来源或事实尚未被可靠材料确认的说法。','可以关注，但要先核查，不能当成事实。','社交平台说“拿到大订单”不等于公司已公告。'],['AI预测','AI 对未来作出的推测，不是已经发生的事实。','要检查它的证据、假设和遗漏的风险。','预测两年增长 30% 需要订单或产能依据。'],['AI分析依据','AI 形成结论时引用的数据、公告和逻辑。','查看依据能发现是否使用过期资料或忽略关键指标。','AI 只看收入而漏看现金流，结论就可能不完整。']
+];
+const flow=[
+['1','阅读市场信息','查看当天新闻、企业公告和财务信息。','打开市场情报卡片，阅读标题与完整内容。','价格变化只是结果，先理解信息背景。','知道当天出现了哪些值得关注的变化。'],
+['2','核查信息依据','检查消息是否有原始材料支持。','打开公告原文、财务数据或 AI 分析依据，核对来源和日期。','未经核实的传闻和 AI 摘要都可能遗漏关键事实。','分清已证实信息与仍待核实的说法。'],
+['3','查看账户与持仓','确认自己有多少现金、持有哪些资产以及各有多少份。','查看“我的账户”和“我的当前持仓”，关注单项资产占比。','先了解已有风险，才能决定是否增加或减少仓位。','明确当前资金和持仓状况。'],
+['4','进行交易或选择不交易','决定买入或卖出；五日内仅有一次可以选择不买。','在交易中心选择资产、方向和整数份数，核对成交金额、手续费和剩余现金。','每个交易日都必须完成交易；只有一次可以选择不买并保留现金。','形成当天真实的交易或持有记录。'],
+['5','确认当日判断','结合信息和账户情况，记录看好、谨慎或等待等判断。','选择当前判断并保存，然后完成当天。','判断与实际交易分开记录，便于五日结束后复盘。','保存当日判断并进入下一交易日，或查看独立报告。']
+];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function ensure(){if(document.getElementById('eduGuide'))return;document.body.insertAdjacentHTML('beforeend',`<div id="eduGuide" class="edu-overlay hidden" role="dialog" aria-modal="true"><section class="edu-panel"><button class="edu-close" aria-label="关闭新手指南" onclick="window.eduCloseGuide()">×</button><div class="edu-kicker">新手入局指南</div><h2>先学会判断，再开始管理 1 万元</h2><p class="edu-lead">你将扮演一名投资者，在连续五个交易日中观察市场、核查信息、形成判断，并管理自己的模拟资产。</p><div class="edu-goal"><b>这个游戏的目标不是收益排名。</b><span>它记录你如何获取信息、核查证据、形成判断、配置资产和管理风险。不是每天都要交易；不保证盈利；新闻和 AI 都不能盲信；最终收益也不能单独评价投资能力。</span></div><h3>每天按这条路径走</h3><div class="edu-flow">${flow.map(x=>`<div><i>${x[0]}</i><b>${x[1]}</b><span>${x[2]}</span></div>`).join('')}</div><details class="edu-details"><summary>我能做哪些操作？</summary><p><b>买入</b>：用现金购买资产；<b>卖出</b>：出售已有资产换回现金；<b>持有</b>：暂时不改变已有仓位；<b>保留现金</b>：等待更清楚的机会。你还可以查看财务数据、核查原始材料，验证新闻或 AI 是否有依据。</p></details><details class="edu-details"><summary>基本规则</summary><p>初始资金 10,000 元；连续 5 个交易日；包含 A 宽基、B 成长、C 科技、D 固收四类资产；每日最多 5 笔交易；手续费为成交额 0.1%，每笔最低 1 元。刷新会恢复当前实验，不会随意抽取新市场。</p></details><button class="edu-start" onclick="window.eduStart()">我明白了，开始模拟 →</button></section></div><div id="eduDictionary" class="edu-overlay hidden" role="dialog" aria-modal="true" onclick="window.eduCloseDictionary(event)"><section class="edu-panel edu-dictionary" onclick="event.stopPropagation()"><button class="edu-close" aria-label="关闭金融词典" onclick="window.eduCloseDictionary()">×</button><div class="edu-kicker">金融词典</div><h2>遇到术语，随时回来查</h2><input id="eduSearch" class="edu-search" placeholder="搜索术语，例如：现金流、手续费、AI预测" oninput="window.eduFilter(this.value)"><div id="eduTermList" class="term-list"></div></section></div><div class="edu-dock"><button onclick="window.eduOpenGuide()">⌁ 新手指南</button><button onclick="window.eduOpenDictionary()">? 金融词典</button></div>`);renderTerms('')}
+function renderTerms(q){const query=String(q||'').trim().toLowerCase();const list=document.getElementById('eduTermList');if(!list)return;const rows=terms.filter(t=>!query||t.join(' ').toLowerCase().includes(query));list.innerHTML=rows.map(t=>`<article class="term-card"><h3>${esc(t[0])}</h3><p><b>通俗解释：</b>${esc(t[1])}</p><p><b>游戏中为什么关注：</b>${esc(t[2])}</p><p><b>小例子：</b>${esc(t[3])}</p></article>`).join('')||'<p class="small-note">没有找到匹配术语，试试更短的关键词。</p>'}
+function setBodyLock(on){document.body.classList.toggle('edu-lock',on)}
+function openGuide(){ensure();document.getElementById('eduGuide').classList.remove('hidden');setBodyLock(true)}
+function closeGuide(){const el=document.getElementById('eduGuide');if(el){el.classList.add('hidden');setBodyLock(false)}}
+function openDictionary(term=''){ensure();const el=document.getElementById('eduDictionary'),search=document.getElementById('eduSearch');el.classList.remove('hidden');search.value=term;renderTerms(term);setBodyLock(true)}
+function closeDictionary(ev){if(ev&&ev.target!==document.getElementById('eduDictionary'))return;document.getElementById('eduDictionary').classList.add('hidden');setBodyLock(false)}
+function start(){
+  localStorage.setItem(GUIDE_KEY,'seen');
+  closeGuide();
+  window.showMarket();
+}
+function showTerm(name){const item=terms.find(x=>x[0]===name);if(!item)return;let pop=document.getElementById('termPop');if(!pop){document.body.insertAdjacentHTML('beforeend','<div id="termPop" class="term-pop" role="dialog" aria-modal="true"><button class="close-term" onclick="window.eduCloseTerm()">×</button><h4 id="termPopTitle"></h4><p id="termPopText"></p><p id="termPopWhy"></p></div>');pop=document.getElementById('termPop')}document.getElementById('termPopTitle').textContent=item[0];document.getElementById('termPopText').textContent=item[1];document.getElementById('termPopWhy').textContent=item[2]+' '+item[3];pop.classList.remove('hidden')}function closeTerm(){document.getElementById('termPop')?.classList.add('hidden')}function addInlineHelp(){const cards=document.querySelectorAll('.event-card:not([data-edu-help])');cards.forEach(card=>{card.dataset.eduHelp='1';const p=card.querySelector('p');if(p){let html=esc(p.textContent);const names=terms.map(x=>x[0]).filter(n=>n.length>=2).sort((a,b)=>b.length-a.length);names.forEach(n=>{html=html.replace(new RegExp(n,'g'),`<button type="button" class="term-inline" onclick="window.eduShowTerm('${n}')">${n}</button>`)});p.innerHTML=html}const text=card.textContent;let tip='建议先阅读完整内容，再决定是否需要交易。';if(text.includes('财务'))tip='建议先关注营业收入、净利润和经营活动现金流，看看企业是否真正具备经营能力。';else if(text.includes('AI'))tip='阅读 AI 判断时，注意它用了哪些证据，是否遗漏了重要风险。';else if(text.includes('公告')||text.includes('风险'))tip='打开原始材料，检查新闻提到的变化是否确实出现在公告中。';card.insertAdjacentHTML('beforeend',`<p class="edu-inline-tip">💡 ${tip}</p>`)});const review=document.getElementById('reviewCard');if(review&&/最大回撤/.test(review.textContent)&&!review.querySelector('.edu-drawdown-tip'))review.insertAdjacentHTML('beforeend','<p class="edu-inline-tip edu-drawdown-tip">💡 最大回撤衡量资产从阶段高点到之后低点的最大跌幅。</p>')}
+function addModalTerms(){const body=document.getElementById('infoModalBody');if(!body||body.querySelector('.edu-modal-terms'))return;const text=body.textContent,labels=['经营活动现金流净额','应收账款周转天数','应收账款','AI预测','AI分析依据'].filter(x=>text.includes(x));if(!labels.length)return;const aiNote=text.includes('AI')?'<span>注意：AI 预测是推测；公告和财务数据中的已披露内容才是可核查事实。</span>':'';body.insertAdjacentHTML('beforeend',`<div class="edu-modal-terms">${aiNote}<b>看不懂这里的术语？</b>${labels.map(x=>`<button class="term-help" onclick="window.eduOpenDictionary('${x}')">${x} ?</button>`).join('')}</div>`)}
+function enhanceFlow(){const el=document.getElementById('dailyFlow');if(!el||el.querySelector('.edu-step-guide'))return;el.insertAdjacentHTML('afterbegin',`<div class="edu-step-guide"><div><b>我现在要做什么？</b><span>按“阅读信息 → 核查证据 → 查看账户持仓 → 进行交易 → 确认判断”完成当天。</span></div><details><summary>查看每一步为什么要做、怎么做</summary>${flow.map(x=>`<article><b>第 ${x[0]} 步：${x[1]}</b><p><strong>是什么：</strong>${x[2]}<br><strong>具体做什么：</strong>${x[3]}<br><strong>为什么：</strong>${x[4]}<br><strong>完成后：</strong>${x[5]}</p></article>`).join('')}</details></div>`)}
+
+window.eduOpenGuide=openGuide;
+window.eduShowTerm=showTerm;
+window.eduCloseTerm=closeTerm;
+window.eduCloseGuide=closeGuide;
+window.eduStart=start;
+window.eduOpenDictionary=openDictionary;
+window.eduCloseDictionary=closeDictionary;
+window.eduFilter=renderTerms;
+
+window.showMarket=()=>{
+  if(localStorage.getItem(GUIDE_KEY)!=='seen'){
+    openGuide();
+    return;
+  }
+  // Delegate to the main experiment closure, where s/day/render are defined.
+  if(typeof window.simShowMarket==='function'){
+    window.simShowMarket();
+    return;
+  }
+  // The main game initializes asynchronously (it awaits Supabase setup). Queue the
+  // user's click and enter the market immediately after its closure is ready.
+  window.__zhitouPendingShowMarket=true;
+};
+
+window.startGame=window.showMarket;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeGuide();closeDictionary()}});
+document.addEventListener('DOMContentLoaded',()=>{ensure();enhanceFlow();addInlineHelp();addModalTerms();const watch=new MutationObserver(()=>{enhanceFlow();addInlineHelp();addModalTerms()});watch.observe(document.body,{childList:true,subtree:true});if(localStorage.getItem(GUIDE_KEY)!=='seen'&&document.getElementById('marketPage').classList.contains('active'))openGuide()});
+const style=document.createElement('style');style.textContent=`.edu-lock{overflow:hidden}.edu-overlay{position:fixed;inset:0;z-index:200;background:rgba(14,35,60,.58);display:grid;place-items:center;padding:20px;overflow:auto}.edu-panel{position:relative;width:min(900px,100%);max-height:90vh;overflow:auto;background:#fff;border-radius:22px;padding:32px;box-shadow:0 22px 70px rgba(10,29,52,.3)}.edu-close{position:absolute;right:15px;top:14px;width:35px;height:35px;border:0;border-radius:50%;background:#edf3fb;color:var(--navy);font-size:25px;cursor:pointer}.edu-kicker{color:var(--blue);font-weight:800;font-size:12px;letter-spacing:1.6px}.edu-panel h2{margin:7px 38px 8px 0;color:var(--navy);font-size:27px}.edu-lead{color:#53647b;line-height:1.8;margin:0 0 15px}.edu-goal{display:grid;gap:6px;background:linear-gradient(100deg,#eaf3ff,#f7fbff);border:1px solid #d8e8fb;border-radius:14px;padding:14px;font-size:13px;line-height:1.75}.edu-flow{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;position:relative}.edu-flow div{background:#f8faff;border:1px solid var(--line);border-radius:12px;padding:10px;min-height:104px}.edu-flow i{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--blue);color:#fff;font-style:normal;font-size:11px;margin-bottom:6px}.edu-flow b,.edu-flow span{display:block}.edu-flow b{font-size:12px;color:var(--navy)}.edu-flow span{font-size:11px;line-height:1.55;color:var(--muted);margin-top:3px}.edu-details{border-top:1px solid var(--line);padding:12px 0;font-size:13px;line-height:1.75}.edu-details summary,.edu-step-guide summary{font-weight:800;color:var(--navy);cursor:pointer}.edu-details p{margin:8px 0 0}.edu-start{width:100%;border:0;border-radius:12px;background:var(--navy);color:#fff;font-weight:800;padding:14px;margin-top:6px;cursor:pointer}.edu-dock{position:fixed;right:18px;bottom:20px;z-index:60;display:grid;gap:7px}.edu-dock button{border:1px solid #d7e4f1;border-radius:22px;background:#fff;color:var(--navy);padding:9px 12px;font-size:12px;font-weight:800;box-shadow:0 4px 15px #17365d1a;cursor:pointer}.edu-dictionary{width:min(760px,100%)}.edu-search{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 12px;font:inherit;margin:5px 0 12px}.term-list{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.term-card{border:1px solid var(--line);border-radius:12px;padding:12px;background:#fbfcff}.term-card h3{margin:0 0 7px;color:var(--navy);font-size:14px}.term-card p{font-size:12px;line-height:1.65;margin:5px 0;color:#59677a}.edu-step-guide{text-align:left;background:#f2f8ff;border:1px solid #d7e7f9;border-radius:12px;padding:12px;margin-bottom:13px;font-size:12px;color:#53647b;line-height:1.65}.edu-step-guide>div:first-child{display:grid;gap:3px}.edu-step-guide b{color:var(--navy)}.edu-step-guide details{margin-top:9px}.edu-step-guide article{border-top:1px solid #dce9f8;padding-top:8px;margin-top:8px}.edu-step-guide article p{margin:4px 0}.term-help,.term-help{border:0;background:#e5f0ff;color:var(--navy);border-radius:14px;padding:4px 8px;font-size:11px;cursor:pointer}.edu-inline-tip,.edu-modal-terms{margin:10px 0 0;padding:8px 9px;background:#fff8ed;border-radius:8px;color:#8a642c;font-size:11px;line-height:1.6}.edu-modal-terms{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.edu-modal-terms span{width:100%}@media(max-width:800px){.edu-overlay{padding:10px;align-items:end}.edu-panel{max-height:91vh;border-radius:18px 18px 10px 10px;padding:23px 17px}.edu-panel h2{font-size:23px}.edu-flow{grid-template-columns:repeat(2,1fr)}.edu-flow div{min-height:86px}.term-list{grid-template-columns:1fr}.edu-dock{right:12px;bottom:76px}.edu-dock button{font-size:11px;padding:8px 10px}}`;document.head.appendChild(style);
+})();
+</script></body></html>
+
+
+
+
+
+
+
+
